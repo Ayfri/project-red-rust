@@ -15,6 +15,7 @@ pub enum Class {
 #[derive(Debug)]
 pub struct Character {
 	class: Class,
+	gold: u16,
 	health: u16,
 	inventory: Vec<Item>,
 	level: u16,
@@ -27,6 +28,7 @@ impl Character {
 	pub fn new(name: String, class: Class, max_health: u16, health: u16, level: u16) -> Self {
 		Self {
 			class,
+			gold: 100,
 			health,
 			inventory: vec![],
 			level,
@@ -121,6 +123,7 @@ impl fmt::Display for Character {
 		writeln!(f, "\nName: {} ({:?}) lv.{}", self.name, self.class, self.level)?;
 		writeln!(f, "Health: {}/{}", self.health, self.max_health)?;
 		writeln!(f, "Skills: {}", self.skills.join(", "))?;
+		writeln!(f, "Gold: {}", self.gold)?;
 		writeln!(f, "Inventory:")?;
 		for (item, count) in self.stacks() {
 			writeln!(f, "- {}", stack_label(&item.to_string(), count))?;
