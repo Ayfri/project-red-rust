@@ -2,6 +2,7 @@ use std::fmt;
 use std::thread;
 use std::time::Duration;
 
+use crate::health::Health;
 use crate::item::{Effect, Item, Recipe, Slot, Spell, stack_label};
 
 const STARTING_INVENTORY_LIMIT: usize = 10;
@@ -62,12 +63,11 @@ pub struct Character {
 	equipment: Equipment,
 	experience: u16,
 	gold: u16,
-	health: u16,
+	health: Health,
 	inventory: Vec<Item>,
 	inventory_limit: usize,
 	level: u16,
 	max_experience: u16,
-	max_health: u16,
 	name: String,
 	skills: Vec<Spell>,
 }
@@ -81,12 +81,11 @@ impl Character {
 			equipment: Equipment::default(),
 			experience: 0,
 			gold: 100,
-			health: max_health / 2,
+			health: Health::new(max_health / 2, max_health),
 			inventory: vec![],
 			inventory_limit: STARTING_INVENTORY_LIMIT,
 			level: 1,
 			max_experience: 100,
-			max_health,
 			name,
 			skills: vec![Spell::Punch],
 		}
@@ -172,8 +171,8 @@ impl Character {
 
 	fn drink_health_potion(&mut self, potion: Item, amount: u16) {
 		println!("You use {}.", potion.name());
-		self.health = (self.health + amount).min(self.max_health);
-		println!("Health: {}/{}", self.health, self.max_health);
+		self.health.heal(amount);
+		println!("Health: {}", self.health);
 	}
 
 	fn drink_poison(&mut self, potion: Item) {
@@ -190,13 +189,10 @@ impl Character {
 			Slot::Torso => &mut self.equipment.torso,
 			Slot::Feet => &mut self.equipment.feet,
 		};
-		self.max_health += item.health_bonus();
-		if let Some(previous) = worn.replace(item) {
-			self.max_health -= previous.health_bonus();
-			self.inventory.push(previous);
-		}
-		self.health = self.health.min(self.max_health);
-		println!("You equipped {}. Health: {}/{}", item.name(), self.health, self.max_health);
+		let previous = worn.replace(item);
+		self.health.swap_bonus(previous.map_or(0, |old| old.health_bonus()), item.health_bonus());
+		self.inventory.extend(previous);
+		println!("You equipped {}. Health: {}", item.name(), self.health);
 	}
 
 	pub fn craft(&mut self, recipe: &Recipe) {
@@ -228,16 +224,16 @@ impl Character {
 	}
 
 	pub fn take_damage(&mut self, damage: u16) {
-		self.health = self.health.saturating_sub(damage);
-		println!("Health: {}/{}", self.health, self.max_health);
+		self.health.damage(damage);
+		println!("Health: {}", self.health);
 		self.revive_if_dead();
 	}
 
 	fn revive_if_dead(&mut self) {
-		if self.health == 0 {
+		if self.health.is_empty() {
 			self.deaths += 1;
-			self.health = self.max_health / 2;
-			println!("You died! You come back to life.\nHealth: {}/{}", self.health, self.max_health);
+			self.health.revive();
+			println!("You died! You come back to life.\nHealth: {}", self.health);
 		}
 	}
 
@@ -259,7 +255,7 @@ impl Character {
 impl fmt::Display for Character {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		writeln!(f, "\nName: {} ({:?}) lv.{}", self.name, self.class, self.level)?;
-		writeln!(f, "Health: {}/{}", self.health, self.max_health)?;
+		writeln!(f, "Health: {}", self.health)?;
 		writeln!(f, "XP: {}/{}", self.experience, self.max_experience)?;
 		writeln!(f, "Initiative: {}", self.initiative())?;
 		let skills: Vec<String> = self.skills.iter().map(Spell::to_string).collect();
