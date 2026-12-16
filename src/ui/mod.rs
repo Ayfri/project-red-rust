@@ -72,43 +72,33 @@ pub fn close() {
 }
 
 pub fn print(line: &str) {
-	if screen(|tui| tui.log(line)).is_none() {
-		println!("{line}");
-	}
+	screen(|tui| tui.log(line)).unwrap_or_else(|| println!("{line}"));
 }
 
 pub fn status(line: &str) {
-	if screen(|_| ()).is_none() {
-		println!("\n{line}");
-	}
+	screen(|_| ()).unwrap_or_else(|| println!("\n{line}"));
 }
 
 pub fn narrate(line: &str) {
-	if screen(|tui| tui.narrate(line)).is_none() {
-		println!("{line}");
-	}
+	screen(|tui| tui.narrate(line)).unwrap_or_else(|| println!("{line}"));
 }
 
 pub fn sheet(text: &str) {
-	if screen(|tui| tui.sheet(text)).is_none() {
-		println!("{text}");
+	screen(|tui| tui.sheet(text)).unwrap_or_else(|| println!("{text}"));
+}
+
+fn print_art(art: &[&str], role: Role) {
+	for line in art {
+		println!("{}", line.paint(role));
 	}
 }
 
 pub fn banner(art: &'static [&'static str], embers: &'static [&'static str]) {
-	if screen(|tui| tui.view.banner = Banner { art, embers }).is_none() {
-		for line in art {
-			println!("{}", line.paint(Role::Bad));
-		}
-	}
+	screen(|tui| tui.view.banner = Banner { art, embers }).unwrap_or_else(|| print_art(art, Role::Bad));
 }
 
 pub fn burn(art: &'static [&'static str], embers: &'static [&'static str]) {
-	if screen(|tui| tui.burn(Banner { art, embers })).is_none() {
-		for line in art {
-			println!("{}", line.paint(Role::Warning));
-		}
-	}
+	screen(|tui| tui.burn(Banner { art, embers })).unwrap_or_else(|| print_art(art, Role::Warning));
 }
 
 pub fn wait() {
@@ -153,16 +143,14 @@ pub fn foe_health(label: &impl Display, before: Health, after: Health) {
 }
 
 pub fn pause(duration: Duration) {
-	if screen(|tui| tui.pause(duration)).is_none() {
-		thread::sleep(duration);
-	}
+	screen(|tui| tui.pause(duration)).unwrap_or_else(|| thread::sleep(duration));
 }
 
 pub fn clear() {
-	if screen(Tui::clear).is_none() {
+	screen(Tui::clear).unwrap_or_else(|| {
 		print!("\x1B[2J\x1B[1;1H");
 		stdout().flush().expect("cannot write to the terminal");
-	}
+	});
 }
 
 fn input() -> String {
