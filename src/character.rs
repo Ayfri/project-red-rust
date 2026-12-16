@@ -12,9 +12,27 @@ pub enum Class {
 	Wizard,
 }
 
+/** One slot per body part, `None` while nothing is worn there. */
+#[derive(Debug, Default)]
+struct Equipment {
+	head: Option<Item>,
+	torso: Option<Item>,
+	feet: Option<Item>,
+}
+
+impl fmt::Display for Equipment {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+		let name = |slot: Option<Item>| slot.map_or("empty", |item| item.name());
+		writeln!(f, "- Head: {}", name(self.head))?;
+		writeln!(f, "- Torso: {}", name(self.torso))?;
+		writeln!(f, "- Feet: {}", name(self.feet))
+	}
+}
+
 #[derive(Debug)]
 pub struct Character {
 	class: Class,
+	equipment: Equipment,
 	gold: u16,
 	health: u16,
 	inventory: Vec<Item>,
@@ -28,6 +46,7 @@ impl Character {
 	pub fn new(name: String, class: Class, max_health: u16, health: u16, level: u16) -> Self {
 		Self {
 			class,
+			equipment: Equipment::default(),
 			gold: 100,
 			health,
 			inventory: vec![],
@@ -159,6 +178,7 @@ impl fmt::Display for Character {
 		writeln!(f, "Health: {}/{}", self.health, self.max_health)?;
 		writeln!(f, "Skills: {}", self.skills.join(", "))?;
 		writeln!(f, "Gold: {}", self.gold)?;
+		write!(f, "Equipment:\n{}", self.equipment)?;
 		writeln!(f, "Inventory:")?;
 		for (item, count) in self.stacks() {
 			writeln!(f, "- {}", stack_label(&item.to_string(), count))?;
