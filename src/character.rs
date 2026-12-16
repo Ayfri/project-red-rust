@@ -4,6 +4,8 @@ use std::time::Duration;
 
 use crate::item::{FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, Recipe, Slot, stack_label};
 
+const INVENTORY_LIMIT: usize = 10;
+
 #[derive(Debug, Clone, Copy)]
 pub enum Class {
 	Human,
@@ -86,7 +88,15 @@ impl Character {
 		self.gold
 	}
 
+	fn is_inventory_full(&self) -> bool {
+		self.inventory.len() >= INVENTORY_LIMIT
+	}
+
 	pub fn buy(&mut self, item: Item) {
+		if self.is_inventory_full() {
+			println!("Your inventory is full ({INVENTORY_LIMIT} items).");
+			return;
+		}
 		match self.gold.checked_sub(item.price()) {
 			Some(rest) => {
 				self.gold = rest;
