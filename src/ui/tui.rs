@@ -113,7 +113,7 @@ impl Tui {
 		self.draw();
 	}
 
-	#[allow(clippy::wildcard_enum_match_arm, reason = "only a few keys matter")]
+	#[expect(clippy::wildcard_enum_match_arm, reason = "only a few keys matter")]
 	pub fn choose(&mut self, labels: &[String], decision: bool) -> usize {
 		self.skipping = false;
 		let entries: Vec<_> = labels
@@ -153,7 +153,7 @@ impl Tui {
 		chosen
 	}
 
-	#[allow(clippy::wildcard_enum_match_arm, reason = "only a few keys matter")]
+	#[expect(clippy::wildcard_enum_match_arm, reason = "only a few keys matter")]
 	pub fn read_line(&mut self, title: &str, limit: usize) -> String {
 		self.skipping = false;
 		let mut text = String::new();
@@ -181,7 +181,7 @@ impl Tui {
 		self.skipping = false;
 	}
 
-	#[allow(clippy::wildcard_enum_match_arm, reason = "only a few keys matter")]
+	#[expect(clippy::wildcard_enum_match_arm, reason = "only a few keys matter")]
 	pub fn sheet(&mut self, text: &str) {
 		let lines = ansi::lines(text.trim());
 		let last = u16::try_from(lines.len().saturating_sub(1)).unwrap_or(u16::MAX);

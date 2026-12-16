@@ -1,4 +1,4 @@
-#![allow(clippy::print_stdout, reason = "the plain mode writes to the terminal")]
+#![expect(clippy::print_stdout, reason = "the plain mode writes to the terminal")]
 
 use std::cell::RefCell;
 use std::env;

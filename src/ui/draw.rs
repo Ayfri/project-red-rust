@@ -320,7 +320,7 @@ pub fn draw(frame: &mut Frame<'_>, view: &View) {
 }
 
 #[cfg(test)]
-#[allow(clippy::print_stdout, reason = "`cargo test -- --nocapture` shows the rendered screens")]
+#[expect(clippy::print_stdout, reason = "`cargo test -- --nocapture` shows the rendered screens")]
 mod tests {
 	use ratatui::Terminal;
 	use ratatui::backend::TestBackend;
