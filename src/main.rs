@@ -1,7 +1,8 @@
 use crate::character::{Character, Class};
 use crate::interfaces::{choose, clear_screen, input};
 use crate::item::{
-	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, POISON_POTION, RAVEN_FEATHER, TROLL_SKIN, WOLF_FUR, stack_label,
+	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, RAVEN_FEATHER, TROLL_SKIN, WOLF_FUR,
+	stack_label,
 };
 
 mod character;
@@ -9,7 +10,8 @@ mod interfaces;
 mod item;
 
 const MAIN_MENU_CHOICES: [&str; 2] = ["Start", "Quit"];
-const GAME_MENU_CHOICES: [&str; 3] = ["Character info", "Inventory", "Quit"];
+const GAME_MENU_CHOICES: [&str; 4] = ["Character info", "Inventory", "Merchant", "Quit"];
+static MERCHANT_STOCK: [&Item; 1] = [&HEALTH_POTION];
 
 fn create_character() -> Character {
 	println!("Write your name:");
@@ -43,6 +45,20 @@ fn access_inventory(character: &mut Character) {
 	}
 }
 
+fn visit_merchant(character: &mut Character) {
+	let mut choices: Vec<&str> = MERCHANT_STOCK.iter().map(|item| item.get_name()).collect();
+	choices.push("Back");
+
+	loop {
+		println!("\nMerchant (everything is free):");
+		let Some(&item) = MERCHANT_STOCK.get(choose(&choices)) else {
+			break;
+		};
+		character.add_item(item.clone());
+		println!("You got: {}", item.get_name());
+	}
+}
+
 fn main() {
 	println!("Welcome to Project Red!");
 
@@ -54,6 +70,7 @@ fn main() {
 			match choose(&GAME_MENU_CHOICES) {
 				0 => character.display(),
 				1 => access_inventory(&mut character),
+				2 => visit_merchant(&mut character),
 				_ => break,
 			}
 		}
