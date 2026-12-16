@@ -14,7 +14,6 @@ pub fn input() -> String {
 	line.trim().to_string()
 }
 
-/** Asks until the answer is a listed number, then returns its index in `choices`. */
 pub fn choose(choices: &[impl Display]) -> usize {
 	loop {
 		for (i, choice) in choices.iter().enumerate() {

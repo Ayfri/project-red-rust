@@ -12,7 +12,6 @@ pub enum Class {
 	Wizard,
 }
 
-/** One slot per body part, `None` while nothing is worn there. */
 #[derive(Debug, Default)]
 struct Equipment {
 	feet: Option<Item>,
@@ -63,7 +62,6 @@ impl Character {
 		&self.name
 	}
 
-	/** How many times the character has died and come back. */
 	pub fn deaths(&self) -> u16 {
 		self.deaths
 	}
@@ -72,7 +70,6 @@ impl Character {
 		self.gold
 	}
 
-	/** Pays for the item and adds it to the inventory, unless there is not enough gold. */
 	pub fn buy(&mut self, item: Item) {
 		match self.gold.checked_sub(item.price()) {
 			Some(rest) => {
@@ -84,7 +81,6 @@ impl Character {
 		}
 	}
 
-	/** Moves an equipment from the inventory to its slot, and whatever was worn there back to the inventory. */
 	pub fn equip(&mut self, item: Item, slot: Slot) {
 		if !self.remove_item(&item) {
 			return;
@@ -103,7 +99,6 @@ impl Character {
 		println!("You equipped {}. Health: {}/{}", item.name(), self.health, self.max_health);
 	}
 
-	/** Takes the materials and the gold only when everything needed is there. */
 	pub fn craft(&mut self, recipe: &Recipe) {
 		let missing = recipe.materials.iter().find(|&&(item, needed)| self.count(&item) < needed);
 		if let Some(&(item, needed)) = missing {
@@ -122,7 +117,6 @@ impl Character {
 		}
 	}
 
-	/** Identical items grouped with their count, in the order they first appear. */
 	pub fn stacks(&self) -> Vec<(&Item, usize)> {
 		let mut stacks: Vec<(&Item, usize)> = vec![];
 		for item in &self.inventory {
@@ -142,7 +136,6 @@ impl Character {
 		}
 	}
 
-	/** 10 damage per second for 3 seconds. A character who dies on the way still takes the remaining seconds. */
 	pub fn take_poison(&mut self) {
 		if self.remove_item(&POISON_POTION) {
 			println!("You use {}.", POISON_POTION.name());
@@ -153,7 +146,6 @@ impl Character {
 		}
 	}
 
-	/** The `spellBook` function of task 10. A book for a known spell stays in the inventory, and returns `false`. */
 	pub fn spell_book(&mut self) -> bool {
 		if self.skills.contains(&"Fireball") {
 			println!("You already know Fireball.");
@@ -166,14 +158,12 @@ impl Character {
 		true
 	}
 
-	/** Every source of damage goes through here, so that a death is never missed. */
 	pub fn take_damage(&mut self, damage: u16) {
 		self.health = self.health.saturating_sub(damage);
 		println!("Health: {}/{}", self.health, self.max_health);
 		self.revive_if_dead();
 	}
 
-	/** The `dead` function of task 8: at 0 HP, the character comes back with half of its max health. */
 	fn revive_if_dead(&mut self) {
 		if self.health == 0 {
 			self.deaths += 1;
@@ -199,7 +189,6 @@ impl Character {
 	}
 }
 
-/** The character sheet, shown with `println!("{character}")`. */
 impl fmt::Display for Character {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		writeln!(f, "\nName: {} ({:?}) lv.{}", self.name, self.class, self.level)?;

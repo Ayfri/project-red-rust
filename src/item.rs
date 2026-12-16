@@ -1,6 +1,5 @@
 use std::fmt;
 
-/** Where an equipment is worn. */
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Slot {
 	Head,
@@ -10,16 +9,13 @@ pub enum Slot {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Item {
-	/** Added to the max health while worn. */
 	health_bonus: u16,
 	name: &'static str,
 	price: u16,
-	/** `None` for anything that cannot be worn. */
 	slot: Option<Slot>,
 }
 
 impl Item {
-	/* `const fn` so that the constants below can call these. */
 	const fn new(name: &'static str, price: u16) -> Self {
 		Self {
 			health_bonus: 0,
@@ -60,7 +56,6 @@ impl fmt::Display for Item {
 	}
 }
 
-/** "Wolf Fur" for one, "Wolf Fur x3" for several. */
 pub fn stack_label(name: &str, count: usize) -> String {
 	if count > 1 {
 		format!("{name} x{count}")
@@ -77,13 +72,11 @@ pub const TROLL_SKIN: Item = Item::new("Troll Skin", 7);
 pub const BOAR_LEATHER: Item = Item::new("Boar Leather", 3);
 pub const RAVEN_FEATHER: Item = Item::new("Raven Feather", 1);
 
-/* The price of an equipment is what the blacksmith charges to craft it. */
 pub const ADVENTURER_HAT: Item = Item::wearable("Adventurer's Hat", 5, Slot::Head, 10);
 pub const ADVENTURER_TUNIC: Item = Item::wearable("Adventurer's Tunic", 5, Slot::Torso, 25);
 pub const ADVENTURER_BOOTS: Item = Item::wearable("Adventurer's Boots", 5, Slot::Feet, 15);
 
 pub struct Recipe {
-	/** Each material with the quantity needed. */
 	pub materials: &'static [(Item, usize)],
 	pub result: Item,
 }

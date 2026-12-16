@@ -8,7 +8,6 @@ pub struct Monster {
 }
 
 impl Monster {
-	/** The `InitGoblin` function of task 16. */
 	pub fn training_goblin() -> Self {
 		let max_health = 40;
 		Self {
