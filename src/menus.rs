@@ -3,10 +3,7 @@ use std::fmt;
 use crate::adventure::Adventure;
 use crate::character::{Character, Class};
 use crate::inventory::stack_label;
-use crate::item::{
-	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, MANA_POTION, POISON_POTION, RAVEN_FEATHER,
-	RECIPES, TROLL_SKIN, WOLF_FUR,
-};
+use crate::item::{CATALOG, Effect, HEALTH_POTION, Item, RECIPES};
 use crate::save;
 use crate::story::{self, BLACKSMITH, ELDER, MERCHANT, say};
 use crate::style::{Paint, Role, coins};
@@ -14,18 +11,6 @@ use crate::ui::{self, choose, choose_or_back, decide, log};
 
 const MAX_NAME_LENGTH: usize = 16;
 const STARTING_POTIONS: usize = 3;
-
-const MERCHANT_STOCK: [Item; 9] = [
-	HEALTH_POTION,
-	MANA_POTION,
-	POISON_POTION,
-	FIREBALL_BOOK,
-	WOLF_FUR,
-	TROLL_SKIN,
-	BOAR_LEATHER,
-	RAVEN_FEATHER,
-	INVENTORY_UPGRADE,
-];
 
 #[derive(Clone, Copy)]
 pub enum Action {
@@ -154,7 +139,9 @@ pub fn blacksmith(character: &mut Character) {
 }
 
 pub fn merchant(character: &mut Character) {
-	let labels: Vec<String> = MERCHANT_STOCK.iter().map(|item| format!("{item} - {}", item.description())).collect();
+	let stock: Vec<Item> =
+		CATALOG.into_iter().filter(|item| !matches!(item.effect(), Some(Effect::Wear(..)))).collect();
+	let labels: Vec<String> = stock.iter().map(|item| format!("{item} - {}", item.description())).collect();
 	ui::print("");
 	say(MERCHANT, "Potions, leather, feathers. Coin first, questions later.");
 	loop {
@@ -163,6 +150,6 @@ pub fn merchant(character: &mut Character) {
 		let Some(index) = choose_or_back(&labels) else {
 			break;
 		};
-		character.buy(MERCHANT_STOCK[index]);
+		character.buy(stock[index]);
 	}
 }
