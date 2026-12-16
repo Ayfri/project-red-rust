@@ -1,19 +1,66 @@
 use std::fmt;
 
 use crate::health::Health;
+use crate::item::{Item, TROLL_SKIN, WOLF_FUR};
 use crate::style::{Paint, Painted, Role};
 
 pub struct Monster {
 	attack: u16,
 	experience: u16,
+	gold: u16,
 	health: Health,
 	initiative: u16,
+	loot: Option<Item>,
 	name: &'static str,
 }
 
 impl Monster {
 	pub fn training_goblin() -> Self {
-		Self { attack: 5, experience: 40, health: Health::new(40, 40), initiative: 10, name: "Training Goblin" }
+		Self {
+			attack: 5,
+			experience: 40,
+			gold: 8,
+			health: Health::full(40),
+			initiative: 10,
+			loot: None,
+			name: "Training Goblin",
+		}
+	}
+
+	pub fn moss_wolf() -> Self {
+		Self {
+			attack: 6,
+			experience: 60,
+			gold: 15,
+			health: Health::full(40),
+			initiative: 12,
+			loot: Some(WOLF_FUR),
+			name: "Moss Wolf",
+		}
+	}
+
+	pub fn bridge_troll() -> Self {
+		Self {
+			attack: 8,
+			experience: 100,
+			gold: 25,
+			health: Health::full(70),
+			initiative: 4,
+			loot: Some(TROLL_SKIN),
+			name: "Bridge Troll",
+		}
+	}
+
+	pub fn cinder_wyrm() -> Self {
+		Self {
+			attack: 11,
+			experience: 200,
+			gold: 50,
+			health: Health::full(120),
+			initiative: 11,
+			loot: None,
+			name: "Cinder Wyrm",
+		}
 	}
 
 	pub fn attack(&self) -> u16 {
@@ -24,8 +71,16 @@ impl Monster {
 		self.experience
 	}
 
+	pub fn gold(&self) -> u16 {
+		self.gold
+	}
+
 	pub fn initiative(&self) -> u16 {
 		self.initiative
+	}
+
+	pub fn loot(&self) -> Option<Item> {
+		self.loot
 	}
 
 	pub fn name(&self) -> Painted<&'static str> {

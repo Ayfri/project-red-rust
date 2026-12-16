@@ -13,6 +13,10 @@ impl Health {
 		Self { current, max }
 	}
 
+	pub fn full(max: u16) -> Self {
+		Self::new(max, max)
+	}
+
 	pub fn is_empty(self) -> bool {
 		self.current == 0
 	}

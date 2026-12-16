@@ -6,21 +6,12 @@ use crate::item::{
 	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, MANA_POTION, POISON_POTION, RAVEN_FEATHER,
 	RECIPES, TROLL_SKIN, WOLF_FUR,
 };
+
+const STARTING_POTIONS: usize = 3;
 use crate::story::{BLACKSMITH, MERCHANT, say};
 use crate::style::{Paint, Role, coins};
 use crate::terminal::{choose, choose_or_back, input};
 
-const STARTING_ITEMS: [Item; 9] = [
-	HEALTH_POTION,
-	HEALTH_POTION,
-	HEALTH_POTION,
-	POISON_POTION,
-	FIREBALL_BOOK,
-	WOLF_FUR,
-	TROLL_SKIN,
-	BOAR_LEATHER,
-	RAVEN_FEATHER,
-];
 const MERCHANT_STOCK: [Item; 9] = [
 	HEALTH_POTION,
 	MANA_POTION,
@@ -40,12 +31,20 @@ pub enum Action {
 	Merchant,
 	Blacksmith,
 	Training,
+	Adventure,
 	Quit,
 }
 
 impl Action {
-	pub const ALL: [Self; 6] =
-		[Self::CharacterInfo, Self::Inventory, Self::Merchant, Self::Blacksmith, Self::Training, Self::Quit];
+	pub const ALL: [Self; 7] = [
+		Self::CharacterInfo,
+		Self::Inventory,
+		Self::Merchant,
+		Self::Blacksmith,
+		Self::Training,
+		Self::Adventure,
+		Self::Quit,
+	];
 }
 
 impl fmt::Display for Action {
@@ -56,6 +55,7 @@ impl fmt::Display for Action {
 			Self::Merchant => "Merchant",
 			Self::Blacksmith => "Blacksmith",
 			Self::Training => "Training",
+			Self::Adventure => "Adventure",
 			Self::Quit => "Quit",
 		})
 	}
@@ -79,8 +79,8 @@ pub fn create_character() -> Character {
 	let name = read_name();
 	println!("Choose your class:");
 	let mut character = Character::new(name, Class::ALL[choose(&Class::ALL)]);
-	for item in STARTING_ITEMS {
-		character.add_item(item);
+	for _ in 0..STARTING_POTIONS {
+		character.add_item(HEALTH_POTION);
 	}
 	character
 }

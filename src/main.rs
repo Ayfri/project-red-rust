@@ -1,7 +1,9 @@
+use crate::adventure::Adventure;
 use crate::menus::Action;
 use crate::style::{Paint, Role};
 use crate::terminal::{choose, clear_screen};
 
+mod adventure;
 mod character;
 mod fight;
 mod health;
@@ -21,6 +23,7 @@ fn main() {
 		story::intro();
 		let mut character = menus::create_character();
 		story::welcome(&character);
+		let mut adventure = Adventure::default();
 
 		loop {
 			println!("\n{}", character.status());
@@ -30,6 +33,7 @@ fn main() {
 				Action::Merchant => menus::merchant(&mut character),
 				Action::Blacksmith => menus::blacksmith(&mut character),
 				Action::Training => fight::training_fight(&mut character),
+				Action::Adventure => adventure.play(&mut character),
 				Action::Quit => break,
 			}
 		}

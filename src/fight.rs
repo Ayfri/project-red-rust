@@ -33,6 +33,10 @@ pub fn fight(character: &mut Character, mut monster: Monster) -> bool {
 	if monster.is_dead() {
 		println!("{}", "You won the fight!".paint(Role::Good));
 		character.gain_experience(monster.experience());
+		character.earn(monster.gold());
+		if let Some(item) = monster.loot() {
+			character.loot(item);
+		}
 	} else {
 		println!("{}", "You lost the fight.".paint(Role::Bad));
 	}

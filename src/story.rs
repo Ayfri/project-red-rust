@@ -15,7 +15,13 @@ pub fn intro() {
 }
 
 pub fn welcome(character: &Character) {
+	let (merchant, blacksmith) = (MERCHANT.paint(Role::Npc), BLACKSMITH.paint(Role::Npc));
 	println!();
 	say(ELDER, &format!("Welcome, {} the {}.", character.name(), character.class().name()));
-	say(ELDER, "Mira sells supplies, Brann works the forge, and the training goblin never says no to a fight.");
+	say(
+		ELDER,
+		&format!("Last night someone stole the Red Ember, the coal that has fed {blacksmith}'s forge for a century."),
+	);
+	say(ELDER, &format!("{merchant} sells supplies, {blacksmith} works the forge. Train first if you like."));
+	say(ELDER, "Pick Adventure when you are ready to follow the trail.");
 }

@@ -162,6 +162,20 @@ impl Character {
 		self.inventory.add(item);
 	}
 
+	pub fn earn(&mut self, amount: u16) {
+		self.gold += amount;
+		println!("You get {}.", coins(amount));
+	}
+
+	pub fn loot(&mut self, item: Item) {
+		if self.inventory.is_full() {
+			println!("{} for the {} it dropped.", "No room".paint(Role::Bad), item.name());
+		} else {
+			self.inventory.add(item);
+			println!("You pick up: {}", item.name());
+		}
+	}
+
 	pub fn gain_experience(&mut self, amount: u16) {
 		println!("You gain {} XP.", amount.paint(Role::Number));
 		self.experience += amount;
