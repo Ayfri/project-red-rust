@@ -11,7 +11,7 @@ impl Health {
 		Self { current, max }
 	}
 
-	pub fn is_empty(&self) -> bool {
+	pub fn is_empty(self) -> bool {
 		self.current == 0
 	}
 

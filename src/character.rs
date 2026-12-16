@@ -18,17 +18,17 @@ impl Class {
 
 	pub fn max_health(self) -> u16 {
 		match self {
-			Class::Human => 100,
-			Class::Elf => 80,
-			Class::Dwarf => 120,
+			Self::Human => 100,
+			Self::Elf => 80,
+			Self::Dwarf => 120,
 		}
 	}
 
 	pub fn initiative(self) -> u16 {
 		match self {
-			Class::Human => 10,
-			Class::Elf => 15,
-			Class::Dwarf => 5,
+			Self::Human => 10,
+			Self::Elf => 15,
+			Self::Dwarf => 5,
 		}
 	}
 }

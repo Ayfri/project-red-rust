@@ -70,5 +70,5 @@ impl fmt::Display for Inventory {
 }
 
 pub fn stack_label(name: &str, count: usize) -> String {
-	if count > 1 { format!("{name} x{count}") } else { name.to_string() }
+	if count > 1 { format!("{name} x{count}") } else { name.to_owned() }
 }

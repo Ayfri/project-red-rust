@@ -3,20 +3,20 @@ use std::io::Write;
 
 pub fn clear_screen() {
 	print!("\x1B[2J\x1B[1;1H");
-	std::io::stdout().flush().unwrap();
+	std::io::stdout().flush().expect("cannot write to the terminal");
 }
 
 pub fn input() -> String {
 	let mut line = String::new();
-	if std::io::stdin().read_line(&mut line).unwrap() == 0 {
+	if std::io::stdin().read_line(&mut line).expect("cannot read from the terminal") == 0 {
 		std::process::exit(0);
 	}
-	line.trim().to_string()
+	line.trim().to_owned()
 }
 
 pub fn choose_or_back(entries: &[impl Display]) -> Option<usize> {
 	let mut choices: Vec<String> = entries.iter().map(ToString::to_string).collect();
-	choices.push("Back".to_string());
+	choices.push("Back".to_owned());
 	Some(choose(&choices)).filter(|&index| index < entries.len())
 }
 

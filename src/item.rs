@@ -1,13 +1,13 @@
 use std::fmt;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Slot {
 	Head,
 	Torso,
 	Feet,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Spell {
 	Punch,
 	Fireball,
@@ -19,7 +19,7 @@ impl fmt::Display for Spell {
 	}
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Effect {
 	Heal(u16),
 	LearnSpell(Spell),
@@ -28,7 +28,7 @@ pub enum Effect {
 	Wear(Slot, u16),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Item {
 	effect: Option<Effect>,
 	name: &'static str,
