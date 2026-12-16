@@ -2,7 +2,10 @@ use std::fmt;
 use std::thread;
 use std::time::Duration;
 
-use crate::item::{FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, Recipe, stack_label};
+use crate::item::{
+	ADVENTURER_BOOTS, ADVENTURER_HAT, ADVENTURER_TUNIC, FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, Recipe,
+	stack_label,
+};
 
 #[derive(Debug)]
 pub enum Class {
@@ -79,6 +82,25 @@ impl Character {
 			}
 			None => println!("Not enough gold."),
 		}
+	}
+
+	/** Moves an equipment from the inventory to its slot, and whatever was worn there back to the inventory. */
+	pub fn equip(&mut self, item: Item) {
+		if !self.remove_item(&item) {
+			return;
+		}
+		let (slot, bonus) = match item {
+			ADVENTURER_HAT => (&mut self.equipment.head, 10),
+			ADVENTURER_TUNIC => (&mut self.equipment.torso, 25),
+			ADVENTURER_BOOTS => (&mut self.equipment.feet, 15),
+			_ => unreachable!("{} is not an equipment", item.name()),
+		};
+		/* Each slot has a single equipment so far, so a replacement leaves the max health as it is. */
+		match slot.replace(item) {
+			Some(previous) => self.inventory.push(previous),
+			None => self.max_health += bonus,
+		}
+		println!("You equipped {}. Health: {}/{}", item.name(), self.health, self.max_health);
 	}
 
 	/** Takes the materials and the gold only when everything needed is there. */
