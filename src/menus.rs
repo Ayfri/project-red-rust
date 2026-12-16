@@ -16,7 +16,7 @@ const STARTING_ITEMS: [Item; 9] = [
 	BOAR_LEATHER,
 	RAVEN_FEATHER,
 ];
-const MERCHANT_STOCK: [Item; 2] = [HEALTH_POTION, POISON_POTION];
+const MERCHANT_STOCK: [Item; 3] = [HEALTH_POTION, POISON_POTION, FIREBALL_BOOK];
 
 pub fn create_character() -> Character {
 	println!("Write your name:");
@@ -42,6 +42,7 @@ pub fn inventory(character: &mut Character) {
 		match *item {
 			HEALTH_POTION => character.take_potion(),
 			POISON_POTION => character.take_poison(),
+			FIREBALL_BOOK => character.spell_book(),
 			_ => println!("{} can't be used yet.", item.name()),
 		}
 	}

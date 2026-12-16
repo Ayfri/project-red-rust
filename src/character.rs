@@ -2,7 +2,7 @@ use std::fmt;
 use std::thread;
 use std::time::Duration;
 
-use crate::item::{HEALTH_POTION, Item, POISON_POTION, stack_label};
+use crate::item::{FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, stack_label};
 
 #[derive(Debug)]
 pub enum Class {
@@ -20,6 +20,7 @@ pub struct Character {
 	level: u16,
 	max_health: u16,
 	name: String,
+	skills: Vec<&'static str>,
 }
 
 impl Character {
@@ -31,6 +32,7 @@ impl Character {
 			level,
 			max_health,
 			name,
+			skills: vec!["Punch"],
 		}
 	}
 
@@ -71,6 +73,16 @@ impl Character {
 		}
 	}
 
+	/** The `spellBook` function of task 10. A book for a known spell stays in the inventory. */
+	pub fn spell_book(&mut self) {
+		if self.skills.contains(&"Fireball") {
+			println!("You already know Fireball.");
+		} else if self.remove_item(&FIREBALL_BOOK) {
+			self.skills.push("Fireball");
+			println!("You learned Fireball.");
+		}
+	}
+
 	/** Every source of damage goes through here, so that a death is never missed. */
 	pub fn take_damage(&mut self, damage: u16) {
 		self.health = self.health.saturating_sub(damage);
@@ -108,6 +120,7 @@ impl fmt::Display for Character {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		writeln!(f, "\nName: {} ({:?}) lv.{}", self.name, self.class, self.level)?;
 		writeln!(f, "Health: {}/{}", self.health, self.max_health)?;
+		writeln!(f, "Skills: {}", self.skills.join(", "))?;
 		writeln!(f, "Inventory:")?;
 		for (item, count) in self.stacks() {
 			writeln!(f, "- {}", stack_label(&item.to_string(), count))?;
