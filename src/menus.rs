@@ -1,7 +1,7 @@
 use crate::character::{Character, Class};
 use crate::item::{
-	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, RAVEN_FEATHER, RECIPES, Recipe, TROLL_SKIN,
-	WOLF_FUR, stack_label,
+	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, POISON_POTION, RAVEN_FEATHER, RECIPES,
+	Recipe, TROLL_SKIN, WOLF_FUR, stack_label,
 };
 use crate::terminal::{choose, input};
 
@@ -16,7 +16,7 @@ const STARTING_ITEMS: [Item; 9] = [
 	BOAR_LEATHER,
 	RAVEN_FEATHER,
 ];
-const MERCHANT_STOCK: [Item; 7] = [
+const MERCHANT_STOCK: [Item; 8] = [
 	HEALTH_POTION,
 	POISON_POTION,
 	FIREBALL_BOOK,
@@ -24,6 +24,7 @@ const MERCHANT_STOCK: [Item; 7] = [
 	TROLL_SKIN,
 	BOAR_LEATHER,
 	RAVEN_FEATHER,
+	INVENTORY_UPGRADE,
 ];
 
 const CLASSES: [Class; 3] = [Class::Human, Class::Elf, Class::Dwarf];

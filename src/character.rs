@@ -2,9 +2,13 @@ use std::fmt;
 use std::thread;
 use std::time::Duration;
 
-use crate::item::{FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, Recipe, Slot, stack_label};
+use crate::item::{
+	FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, POISON_POTION, Recipe, Slot, stack_label,
+};
 
-const INVENTORY_LIMIT: usize = 10;
+const STARTING_INVENTORY_LIMIT: usize = 10;
+const INVENTORY_UPGRADE_SIZE: usize = 10;
+const MAX_INVENTORY_LIMIT: usize = STARTING_INVENTORY_LIMIT + 3 * INVENTORY_UPGRADE_SIZE;
 
 #[derive(Debug, Clone, Copy)]
 pub enum Class {
@@ -53,6 +57,7 @@ pub struct Character {
 	gold: u16,
 	health: u16,
 	inventory: Vec<Item>,
+	inventory_limit: usize,
 	level: u16,
 	max_health: u16,
 	name: String,
@@ -69,6 +74,7 @@ impl Character {
 			gold: 100,
 			health: max_health / 2,
 			inventory: vec![],
+			inventory_limit: STARTING_INVENTORY_LIMIT,
 			level: 1,
 			max_health,
 			name,
@@ -89,21 +95,30 @@ impl Character {
 	}
 
 	fn is_inventory_full(&self) -> bool {
-		self.inventory.len() >= INVENTORY_LIMIT
+		self.inventory.len() >= self.inventory_limit
+	}
+
+	fn upgrade_inventory_slot(&mut self) {
+		self.inventory_limit += INVENTORY_UPGRADE_SIZE;
+		println!("Your inventory now holds {} items.", self.inventory_limit);
 	}
 
 	pub fn buy(&mut self, item: Item) {
-		if self.is_inventory_full() {
-			println!("Your inventory is full ({INVENTORY_LIMIT} items).");
-			return;
-		}
-		match self.gold.checked_sub(item.price()) {
-			Some(rest) => {
-				self.gold = rest;
+		let is_upgrade = item == INVENTORY_UPGRADE;
+		if is_upgrade && self.inventory_limit == MAX_INVENTORY_LIMIT {
+			println!("Your inventory cannot grow any further.");
+		} else if !is_upgrade && self.is_inventory_full() {
+			println!("Your inventory is full ({} items).", self.inventory_limit);
+		} else if let Some(rest) = self.gold.checked_sub(item.price()) {
+			self.gold = rest;
+			if is_upgrade {
+				self.upgrade_inventory_slot();
+			} else {
 				self.add_item(item);
 				println!("You got: {}", item.name());
 			}
-			None => println!("Not enough gold."),
+		} else {
+			println!("Not enough gold.");
 		}
 	}
 
@@ -222,7 +237,7 @@ impl fmt::Display for Character {
 		writeln!(f, "Skills: {}", self.skills.join(", "))?;
 		writeln!(f, "Gold: {}", self.gold)?;
 		write!(f, "Equipment:\n{}", self.equipment)?;
-		writeln!(f, "Inventory:")?;
+		writeln!(f, "Inventory ({}/{}):", self.inventory.len(), self.inventory_limit)?;
 		for (item, count) in self.stacks() {
 			writeln!(f, "- {}", stack_label(&item.to_string(), count))?;
 		}

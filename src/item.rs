@@ -71,6 +71,7 @@ pub const WOLF_FUR: Item = Item::new("Wolf Fur", 4);
 pub const TROLL_SKIN: Item = Item::new("Troll Skin", 7);
 pub const BOAR_LEATHER: Item = Item::new("Boar Leather", 3);
 pub const RAVEN_FEATHER: Item = Item::new("Raven Feather", 1);
+pub const INVENTORY_UPGRADE: Item = Item::new("Inventory Upgrade", 30);
 
 pub const ADVENTURER_HAT: Item = Item::wearable("Adventurer's Hat", 5, Slot::Head, 10);
 pub const ADVENTURER_TUNIC: Item = Item::wearable("Adventurer's Tunic", 5, Slot::Torso, 25);
