@@ -1,6 +1,7 @@
 use std::fmt;
 
 use crate::health::Health;
+use crate::style::{Paint, Painted, Role};
 
 pub struct Monster {
 	attack: u16,
@@ -27,8 +28,8 @@ impl Monster {
 		self.initiative
 	}
 
-	pub fn name(&self) -> &'static str {
-		self.name
+	pub fn name(&self) -> Painted<&'static str> {
+		self.name.paint(Role::Monster)
 	}
 
 	pub fn is_dead(&self) -> bool {
@@ -42,6 +43,6 @@ impl Monster {
 
 impl fmt::Display for Monster {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		write!(f, "{}: {} HP", self.name, self.health)
+		write!(f, "{}: {} HP", self.name(), self.health)
 	}
 }

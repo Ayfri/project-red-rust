@@ -1,5 +1,7 @@
 use std::fmt;
 
+use crate::style::{Paint, Painted, Role, coins};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Slot {
 	Head,
@@ -15,7 +17,7 @@ pub enum Spell {
 
 impl fmt::Display for Spell {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		write!(f, "{self:?}")
+		write!(f, "{}", format!("{self:?}").paint(Role::Spell))
 	}
 }
 
@@ -51,8 +53,8 @@ impl Item {
 		}
 	}
 
-	pub fn name(&self) -> &'static str {
-		self.name
+	pub fn name(&self) -> Painted<&'static str> {
+		self.name.paint(Role::Item)
 	}
 
 	pub fn price(&self) -> u16 {
@@ -62,7 +64,7 @@ impl Item {
 
 impl fmt::Display for Item {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		write!(f, "{}: {}g", self.name, self.price)
+		write!(f, "{}: {}", self.name(), coins(self.price))
 	}
 }
 
@@ -86,8 +88,11 @@ pub struct Recipe {
 
 impl fmt::Display for Recipe {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		let materials: Vec<String> =
-			self.materials.iter().map(|&(item, count)| format!("{count} {}", item.name())).collect();
+		let materials: Vec<String> = self
+			.materials
+			.iter()
+			.map(|&(item, count)| format!("{} {}", count.paint(Role::Number), item.name()))
+			.collect();
 		write!(f, "{} ({})", self.result.name(), materials.join(", "))
 	}
 }

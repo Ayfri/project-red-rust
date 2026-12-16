@@ -5,6 +5,7 @@ use std::time::Duration;
 use crate::health::Health;
 use crate::inventory::Inventory;
 use crate::item::{Effect, Item, Recipe, Slot, Spell};
+use crate::style::{Paint, Painted, Role};
 
 #[derive(Debug, Clone, Copy)]
 pub enum Class {
@@ -15,6 +16,10 @@ pub enum Class {
 
 impl Class {
 	pub const ALL: [Self; 3] = [Self::Human, Self::Elf, Self::Dwarf];
+
+	pub fn name(self) -> Painted<String> {
+		format!("{self:?}").paint(Role::Hero)
+	}
 
 	pub fn max_health(self) -> u16 {
 		match self {
@@ -35,7 +40,7 @@ impl Class {
 
 impl fmt::Display for Class {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		write!(f, "{self:?} ({} HP)", self.max_health())
+		write!(f, "{} ({} HP)", self.name(), self.max_health().paint(Role::Number))
 	}
 }
 
@@ -48,7 +53,7 @@ struct Equipment {
 
 impl fmt::Display for Equipment {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		let name = |slot: Option<Item>| slot.map_or("empty", |item| item.name());
+		let name = |slot: Option<Item>| slot.map_or_else(|| "empty".paint(Role::Muted), |item| item.name());
 		writeln!(f, "- Head: {}", name(self.head))?;
 		writeln!(f, "- Torso: {}", name(self.torso))?;
 		writeln!(f, "- Feet: {}", name(self.feet))
@@ -88,8 +93,8 @@ impl Character {
 		}
 	}
 
-	pub fn name(&self) -> &str {
-		&self.name
+	pub fn name(&self) -> Painted<&str> {
+		self.name.as_str().paint(Role::Hero)
 	}
 
 	pub fn deaths(&self) -> u16 {
@@ -113,13 +118,13 @@ impl Character {
 	}
 
 	pub fn gain_experience(&mut self, amount: u16) {
-		println!("You gain {amount} XP.");
+		println!("You gain {} XP.", amount.paint(Role::Number));
 		self.experience += amount;
 		while let Some(excess) = self.experience.checked_sub(self.max_experience) {
 			self.experience = excess;
 			self.level += 1;
 			self.max_experience += 50;
-			println!("Level up! You are now level {}.", self.level);
+			println!("{} You are now level {}.", "Level up!".paint(Role::Good), self.level.paint(Role::Number));
 		}
 	}
 
@@ -129,21 +134,22 @@ impl Character {
 		if self.health.is_empty() {
 			self.deaths += 1;
 			self.health.revive();
-			println!("You died! You come back to life.\nHealth: {}", self.health);
+			println!("{} You come back to life.\nHealth: {}", "You died!".paint(Role::Bad), self.health);
 		}
 	}
 
 	pub fn buy(&mut self, item: Item) {
 		let is_upgrade = item.effect() == Some(Effect::UpgradeInventory);
 		if is_upgrade && !self.inventory.can_grow() {
-			println!("Your inventory cannot grow any further.");
+			println!("{}", "Your inventory cannot grow any further.".paint(Role::Bad));
 		} else if !is_upgrade && self.inventory.is_full() {
-			println!("Your inventory is full ({} items).", self.inventory.limit());
+			let limit = self.inventory.limit().paint(Role::Number);
+			println!("{} ({limit} items).", "Your inventory is full".paint(Role::Bad));
 		} else if !self.pay(item.price()) {
-			println!("Not enough gold.");
+			println!("{}", "Not enough gold.".paint(Role::Bad));
 		} else if is_upgrade {
 			self.inventory.grow();
-			println!("Your inventory now holds {} items.", self.inventory.limit());
+			println!("Your inventory now holds {} items.", self.inventory.limit().paint(Role::Number));
 		} else {
 			self.inventory.add(item);
 			println!("You got: {}", item.name());
@@ -153,7 +159,13 @@ impl Character {
 	pub fn craft(&mut self, recipe: &Recipe) {
 		let missing = recipe.materials.iter().find(|&&(item, needed)| self.inventory.count(item) < needed);
 		if let Some(&(item, needed)) = missing {
-			println!("Not enough {}: you have {}, you need {needed}.", item.name(), self.inventory.count(item));
+			println!(
+				"{} {}: you have {}, you need {}.",
+				"Not enough".paint(Role::Bad),
+				item.name(),
+				self.inventory.count(item).paint(Role::Number),
+				needed.paint(Role::Number)
+			);
 		} else if self.pay(recipe.result.price()) {
 			for &(item, needed) in recipe.materials {
 				for _ in 0..needed {
@@ -163,7 +175,7 @@ impl Character {
 			self.inventory.add(recipe.result);
 			println!("You crafted: {}", recipe.result.name());
 		} else {
-			println!("Not enough gold to pay the blacksmith.");
+			println!("{}", "Not enough gold to pay the blacksmith.".paint(Role::Bad));
 		}
 	}
 
@@ -172,7 +184,7 @@ impl Character {
 			Some(Effect::Heal(amount)) => self.drink_health_potion(item, amount),
 			Some(Effect::Poison) => self.drink_poison(item),
 			Some(Effect::LearnSpell(spell)) if self.skills.contains(&spell) => {
-				println!("You already know {spell}.");
+				println!("{} {spell}.", "You already know".paint(Role::Bad));
 				return false;
 			}
 			Some(Effect::LearnSpell(spell)) => {
@@ -181,7 +193,7 @@ impl Character {
 			}
 			Some(Effect::Wear(slot, _)) => self.equip(item, slot),
 			Some(Effect::UpgradeInventory) | None => {
-				println!("{} can't be used yet.", item.name());
+				println!("{} {}.", item.name(), "can't be used yet".paint(Role::Bad));
 				return false;
 			}
 		}
@@ -228,14 +240,14 @@ impl Character {
 
 impl fmt::Display for Character {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		writeln!(f, "\nName: {} ({:?}) lv.{}", self.name, self.class, self.level)?;
+		writeln!(f, "\nName: {} ({}) lv.{}", self.name(), self.class.name(), self.level.paint(Role::Number))?;
 		writeln!(f, "Health: {}", self.health)?;
-		writeln!(f, "XP: {}/{}", self.experience, self.max_experience)?;
-		writeln!(f, "Initiative: {}", self.initiative())?;
+		writeln!(f, "XP: {}", format!("{}/{}", self.experience, self.max_experience).paint(Role::Number))?;
+		writeln!(f, "Initiative: {}", self.initiative().paint(Role::Number))?;
 		let skills: Vec<String> = self.skills.iter().map(Spell::to_string).collect();
 		writeln!(f, "Skills: {}", skills.join(", "))?;
-		writeln!(f, "Gold: {}", self.gold)?;
-		write!(f, "Equipment:\n{}", self.equipment)?;
+		writeln!(f, "Gold: {}", self.gold.paint(Role::Gold))?;
+		write!(f, "{}:\n{}", "Equipment".paint(Role::Title), self.equipment)?;
 		write!(f, "{}", self.inventory)
 	}
 }

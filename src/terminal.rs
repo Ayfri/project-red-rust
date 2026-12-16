@@ -1,6 +1,8 @@
 use std::fmt::Display;
 use std::io::Write;
 
+use crate::style::{Paint, Role};
+
 pub fn clear_screen() {
 	print!("\x1B[2J\x1B[1;1H");
 	std::io::stdout().flush().expect("cannot write to the terminal");
@@ -23,11 +25,11 @@ pub fn choose_or_back(entries: &[impl Display]) -> Option<usize> {
 pub fn choose(choices: &[impl Display]) -> usize {
 	loop {
 		for (i, choice) in choices.iter().enumerate() {
-			println!("[{}]: {choice}", i + 1);
+			println!("{} {choice}", format!("[{}]:", i + 1).paint(Role::Muted));
 		}
 		match input().parse::<usize>() {
 			Ok(n) if (1..=choices.len()).contains(&n) => return n - 1,
-			_ => println!("Invalid choice."),
+			_ => println!("{}", "Invalid choice.".paint(Role::Bad)),
 		}
 	}
 }

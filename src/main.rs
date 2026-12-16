@@ -1,4 +1,5 @@
 use crate::menus::Action;
+use crate::style::{Paint, Role};
 use crate::terminal::{choose, clear_screen};
 
 mod character;
@@ -8,10 +9,11 @@ mod inventory;
 mod item;
 mod menus;
 mod monster;
+mod style;
 mod terminal;
 
 fn main() {
-	println!("Welcome to Project Red!");
+	println!("{}", "Welcome to Project Red!".paint(Role::Title));
 
 	if choose(&["Start", "Quit"]) == 0 {
 		clear_screen();

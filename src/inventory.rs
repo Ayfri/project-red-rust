@@ -1,6 +1,7 @@
-use std::fmt;
+use std::fmt::{self, Display};
 
 use crate::item::Item;
+use crate::style::{Paint, Role};
 
 const STARTING_LIMIT: usize = 10;
 const UPGRADE_SIZE: usize = 10;
@@ -59,16 +60,17 @@ impl Inventory {
 	}
 }
 
-impl fmt::Display for Inventory {
+impl Display for Inventory {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		writeln!(f, "Inventory ({}/{}):", self.items.len(), self.limit)?;
+		let filling = format!("{}/{}", self.items.len(), self.limit).paint(Role::Number);
+		writeln!(f, "{} ({filling}):", "Inventory".paint(Role::Title))?;
 		for (item, count) in self.stacks() {
-			writeln!(f, "- {}", stack_label(&item.to_string(), count))?;
+			writeln!(f, "- {}", stack_label(&item, count))?;
 		}
 		Ok(())
 	}
 }
 
-pub fn stack_label(name: &str, count: usize) -> String {
-	if count > 1 { format!("{name} x{count}") } else { name.to_owned() }
+pub fn stack_label(label: &impl Display, count: usize) -> String {
+	if count > 1 { format!("{label} {}", format!("x{count}").paint(Role::Number)) } else { label.to_string() }
 }

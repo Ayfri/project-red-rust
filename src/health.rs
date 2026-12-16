@@ -1,5 +1,7 @@
 use std::fmt;
 
+use crate::style::{Paint, Role};
+
 #[derive(Debug, Clone, Copy)]
 pub struct Health {
 	current: u16,
@@ -35,6 +37,13 @@ impl Health {
 
 impl fmt::Display for Health {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		write!(f, "{}/{}", self.current, self.max)
+		let role = if self.current * 2 > self.max {
+			Role::Good
+		} else if self.current * 4 > self.max {
+			Role::Warning
+		} else {
+			Role::Bad
+		};
+		write!(f, "{}", format!("{}/{}", self.current, self.max).paint(role))
 	}
 }
