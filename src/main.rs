@@ -1,13 +1,14 @@
 use crate::terminal::{choose, clear_screen};
 
 mod character;
+mod fight;
 mod item;
 mod menus;
 mod monster;
 mod terminal;
 
 const MAIN_MENU_CHOICES: [&str; 2] = ["Start", "Quit"];
-const GAME_MENU_CHOICES: [&str; 5] = ["Character info", "Inventory", "Merchant", "Blacksmith", "Quit"];
+const GAME_MENU_CHOICES: [&str; 6] = ["Character info", "Inventory", "Merchant", "Blacksmith", "Training", "Quit"];
 
 fn main() {
 	println!("Welcome to Project Red!");
@@ -22,7 +23,8 @@ fn main() {
 				1 => menus::inventory(&mut character),
 				2 => menus::merchant(&mut character),
 				3 => menus::blacksmith(&mut character),
-				4 => break,
+				4 => fight::training_fight(&character),
+				5 => break,
 				_ => unreachable!(),
 			}
 		}

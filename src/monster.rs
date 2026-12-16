@@ -1,3 +1,5 @@
+use std::fmt;
+
 pub struct Monster {
 	name: &'static str,
 	max_health: u16,
@@ -15,5 +17,15 @@ impl Monster {
 			health: max_health,
 			attack: 5,
 		}
+	}
+
+	pub fn name(&self) -> &'static str {
+		self.name
+	}
+}
+
+impl fmt::Display for Monster {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+		write!(f, "{}: {}/{} HP", self.name, self.health, self.max_health)
 	}
 }
