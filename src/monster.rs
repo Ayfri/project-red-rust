@@ -31,12 +31,12 @@ const WYRM: Sprite = [
 ];
 
 pub struct Monster {
-	attack: u16,
-	experience: u16,
-	gold: u16,
-	health: Health,
-	initiative: u16,
-	loot: Option<Item>,
+	pub attack: u16,
+	pub experience: u16,
+	pub gold: u16,
+	pub health: Health,
+	pub initiative: u16,
+	pub loot: Option<Item>,
 	name: &'static str,
 	sprite: &'static Sprite,
 }
@@ -118,30 +118,6 @@ impl Monster {
 			name: "Cinder Wyrm",
 			sprite: &WYRM,
 		}
-	}
-
-	pub fn attack(&self) -> u16 {
-		self.attack
-	}
-
-	pub fn experience(&self) -> u16 {
-		self.experience
-	}
-
-	pub fn health(&self) -> Health {
-		self.health
-	}
-
-	pub fn gold(&self) -> u16 {
-		self.gold
-	}
-
-	pub fn initiative(&self) -> u16 {
-		self.initiative
-	}
-
-	pub fn loot(&self) -> Option<Item> {
-		self.loot
 	}
 
 	pub fn name(&self) -> Painted<&'static str> {

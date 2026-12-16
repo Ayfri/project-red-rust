@@ -15,7 +15,7 @@ pub fn training_fight(character: &mut Character) {
 
 pub fn fight(character: &mut Character, mut monster: Monster, wolf_helps: bool) -> bool {
 	let deaths = character.deaths();
-	let player_first = character.initiative() >= monster.initiative();
+	let player_first = character.initiative() >= monster.initiative;
 	character.show_hud();
 	ui::duel_start(monster.foe());
 	announce(character, &monster, player_first);
@@ -39,9 +39,9 @@ pub fn fight(character: &mut Character, mut monster: Monster, wolf_helps: bool) 
 
 	if monster.is_dead() {
 		log!("{}", "You won the fight!".paint(Role::Good));
-		character.gain_experience(monster.experience());
-		character.earn(monster.gold());
-		if let Some(item) = monster.loot() {
+		character.gain_experience(monster.experience);
+		character.earn(monster.gold);
+		if let Some(item) = monster.loot {
 			character.loot(item);
 		}
 	} else {
@@ -54,8 +54,8 @@ pub fn fight(character: &mut Character, mut monster: Monster, wolf_helps: bool) 
 
 fn announce(character: &Character, monster: &Monster, player_first: bool) {
 	log!("\n{} appears!", monster.name());
-	log!("{monster}, attack {}.", monster.attack().paint(Role::Bad));
-	let (mine, theirs) = (character.initiative().paint(Role::Number), monster.initiative().paint(Role::Number));
+	log!("{monster}, attack {}.", monster.attack.paint(Role::Bad));
+	let (mine, theirs) = (character.initiative().paint(Role::Number), monster.initiative.paint(Role::Number));
 	if player_first {
 		log!("You move first (initiative {mine} against {theirs}).");
 	} else {
@@ -121,14 +121,14 @@ fn wolf_bite(monster: &mut Monster) {
 }
 
 fn hurt(monster: &mut Monster, damage: u16) {
-	let before = monster.health();
+	let before = monster.health;
 	monster.take_damage(damage);
-	ui::foe_health(&format!("{}:", monster.name()), before, monster.health());
+	ui::foe_health(&format!("{}:", monster.name()), before, monster.health);
 }
 
 fn monster_pattern(monster: &Monster, character: &mut Character, turn: u32) {
 	let heavy = turn.is_multiple_of(3);
-	let damage = monster.attack() * if heavy { 2 } else { 1 };
+	let damage = monster.attack * if heavy { 2 } else { 1 };
 	log!("{} deals {} damage to {}.", monster.name(), damage.paint(Role::Bad), character.name());
 	ui::strike(if heavy { Strike::Heavy } else { Strike::Claw });
 	character.take_damage(damage);
