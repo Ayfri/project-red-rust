@@ -1,3 +1,4 @@
+use std::fmt::Display;
 use std::io::Write;
 
 pub fn clear_screen() {
@@ -14,7 +15,7 @@ pub fn input() -> String {
 }
 
 /** Asks until the answer is a listed number, then returns its index in `choices`. */
-pub fn choose(choices: &[&str]) -> usize {
+pub fn choose(choices: &[impl Display]) -> usize {
 	loop {
 		for (i, choice) in choices.iter().enumerate() {
 			println!("[{}]: {choice}", i + 1);

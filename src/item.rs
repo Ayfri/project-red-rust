@@ -18,6 +18,15 @@ impl Item {
 	}
 }
 
+/** "Wolf Fur" for one, "Wolf Fur x3" for several. */
+pub fn stack_label(name: &str, count: usize) -> String {
+	if count > 1 {
+		format!("{name} x{count}")
+	} else {
+		name.to_string()
+	}
+}
+
 pub static HEALTH_POTION: Item = Item {
 	name: "Health Potion",
 	price: 100,

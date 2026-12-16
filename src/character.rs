@@ -1,4 +1,4 @@
-use crate::item::Item;
+use crate::item::{HEALTH_POTION, Item, stack_label};
 
 #[derive(Debug)]
 pub enum Class {
@@ -36,8 +36,8 @@ Name: {} ({:?}) lv.{}
 Health: {}/{}
 Inventory:
 {}
-		", self.name, self.class, self.level, self.health, self.max_health, self.inventory.iter()
-			.map(|i| format!("- {}", i.display()))
+		", self.name, self.class, self.level, self.health, self.max_health, self.get_stacks().iter()
+			.map(|&(item, count)| format!("- {}", stack_label(&item.display(), count)))
 			.collect::<Vec<_>>()
 			.join("\n")
 		);
@@ -51,8 +51,23 @@ Inventory:
 		self.health
 	}
 
-	pub fn get_inventory(&self) -> &[Item] {
-		&self.inventory
+	/** Identical items grouped with their count, in the order they first appear. */
+	pub fn get_stacks(&self) -> Vec<(&Item, usize)> {
+		let mut stacks: Vec<(&Item, usize)> = vec![];
+		for item in &self.inventory {
+			match stacks.iter_mut().find(|(stacked, _)| *stacked == item) {
+				Some((_, count)) => *count += 1,
+				None => stacks.push((item, 1)),
+			}
+		}
+		stacks
+	}
+
+	pub fn take_pot(&mut self) {
+		if self.remove_item(&HEALTH_POTION) {
+			self.health = (self.health + 50).min(self.max_health);
+			println!("Health: {}/{}", self.health, self.max_health);
+		}
 	}
 
 	pub fn add_item(&mut self, item: Item) {
@@ -63,8 +78,8 @@ Inventory:
 		self.inventory.contains(item)
 	}
 
-	pub fn remove_item(&mut self, item: Item) -> bool {
-		let Some(pos) = self.inventory.iter().position(|i| *i == item) else {
+	pub fn remove_item(&mut self, item: &Item) -> bool {
+		let Some(pos) = self.inventory.iter().position(|i| i == item) else {
 			return false;
 		};
 		self.inventory.remove(pos);

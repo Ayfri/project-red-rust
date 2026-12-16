@@ -1,7 +1,7 @@
 use crate::character::{Character, Class};
 use crate::interfaces::{choose, clear_screen, input};
 use crate::item::{
-	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, RAVEN_FEATHER, TROLL_SKIN, WOLF_FUR,
+	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, POISON_POTION, RAVEN_FEATHER, TROLL_SKIN, WOLF_FUR, stack_label,
 };
 
 mod character;
@@ -23,19 +23,23 @@ fn create_character() -> Character {
 	character
 }
 
-fn access_inventory(character: &Character) {
+fn access_inventory(character: &mut Character) {
 	loop {
-		/* Rebuilt on every turn because using an item will remove it from the inventory. */
-		let inventory = character.get_inventory();
-		let mut choices: Vec<&str> = inventory.iter().map(Item::get_name).collect();
-		choices.push("Back");
+		/* Rebuilt on every turn because using an item removes it from the inventory. */
+		let stacks = character.get_stacks();
+		let mut choices: Vec<String> = stacks.iter().map(|&(item, count)| stack_label(item.get_name(), count)).collect();
+		choices.push("Back".to_string());
 
 		println!("\nInventory:");
-		/* "Back" is the only choice with no item at its index. */
-		let Some(item) = inventory.get(choose(&choices)) else {
+		/* "Back" is the only choice with no stack at its index. */
+		let Some(&(item, _)) = stacks.get(choose(&choices)) else {
 			break;
 		};
-		println!("{} can't be used yet.", item.get_name());
+		if *item == HEALTH_POTION {
+			character.take_pot();
+		} else {
+			println!("{} can't be used yet.", item.get_name());
+		}
 	}
 }
 
@@ -44,12 +48,12 @@ fn main() {
 
 	if choose(&MAIN_MENU_CHOICES) == 0 {
 		clear_screen();
-		let character = create_character();
+		let mut character = create_character();
 
 		loop {
 			match choose(&GAME_MENU_CHOICES) {
 				0 => character.display(),
-				1 => access_inventory(&character),
+				1 => access_inventory(&mut character),
 				_ => break,
 			}
 		}
