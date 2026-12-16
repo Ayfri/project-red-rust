@@ -1,12 +1,11 @@
 use std::fmt::Display;
 
-use crate::animation::{health_change, projectile};
 use crate::character::Character;
 use crate::item::Spell;
 use crate::menus;
 use crate::monster::Monster;
 use crate::style::{Paint, Role};
-use crate::terminal::{choose, choose_or_back};
+use crate::ui::{self, Strike, choose, choose_or_back, log};
 
 const ALLY_DAMAGE: u16 = 6;
 
@@ -17,10 +16,12 @@ pub fn training_fight(character: &mut Character) {
 pub fn fight(character: &mut Character, mut monster: Monster, wolf_helps: bool) -> bool {
 	let deaths = character.deaths();
 	let player_first = character.initiative() >= monster.initiative();
+	character.show_hud();
+	ui::duel_start(monster.foe());
 	announce(character, &monster, player_first);
 
 	'fight: for turn in 1.. {
-		println!("\n{}", format!("--- Turn {turn} ---").paint(Role::Title));
+		log!("\n{}", format!("--- Turn {turn} ---").paint(Role::Title));
 		for player_acts in [player_first, !player_first] {
 			if player_acts {
 				character_turn(character, &mut monster);
@@ -37,33 +38,35 @@ pub fn fight(character: &mut Character, mut monster: Monster, wolf_helps: bool) 
 	}
 
 	if monster.is_dead() {
-		println!("{}", "You won the fight!".paint(Role::Good));
+		log!("{}", "You won the fight!".paint(Role::Good));
 		character.gain_experience(monster.experience());
 		character.earn(monster.gold());
 		if let Some(item) = monster.loot() {
 			character.loot(item);
 		}
 	} else {
-		println!("{}", "You lost the fight.".paint(Role::Bad));
+		log!("{}", "You lost the fight.".paint(Role::Bad));
 	}
 	character.rest();
+	ui::duel_end();
 	monster.is_dead()
 }
 
 fn announce(character: &Character, monster: &Monster, player_first: bool) {
-	println!("\n{} appears!", monster.name());
-	println!("{monster}, attack {}.", monster.attack().paint(Role::Bad));
+	log!("\n{} appears!", monster.name());
+	log!("{monster}, attack {}.", monster.attack().paint(Role::Bad));
 	let (mine, theirs) = (character.initiative().paint(Role::Number), monster.initiative().paint(Role::Number));
 	if player_first {
-		println!("You move first (initiative {mine} against {theirs}).");
+		log!("You move first (initiative {mine} against {theirs}).");
 	} else {
-		println!("{} moves first (initiative {theirs} against {mine}).", monster.name());
+		log!("{} moves first (initiative {theirs} against {mine}).", monster.name());
 	}
 }
 
 fn character_turn(character: &mut Character, monster: &mut Monster) {
 	loop {
-		println!("Your turn, {} (HP {}, mana {}):", character.name(), character.health(), character.mana());
+		character.show_hud();
+		log!("Your turn, {} (HP {}, mana {}):", character.name(), character.health(), character.mana());
 		let attack = format!("Attack - {} damage", character.attack_damage().paint(Role::Bad));
 		match choose(&[attack.as_str(), "Inventory", "Spells"]) {
 			0 => {
@@ -99,35 +102,36 @@ fn pick_spell(character: &Character) -> Option<Spell> {
 		})
 		.collect();
 
-	println!("\n{}:", "Spells".paint(Role::Title));
+	log!("\n{}:", "Spells".paint(Role::Title));
 	choose_or_back(&labels).map(|index| character.skills()[index])
 }
 
 fn strike(character: &Character, monster: &mut Monster, attack: impl Display, damage: u16) {
 	let (name, target) = (character.name(), monster.name());
-	println!("{name} uses {attack}: {} damage to {target}.", damage.paint(Role::Bad));
-	projectile(&"=>".paint(Role::Hero), false);
-	let before = monster.health();
-	monster.take_damage(damage);
-	health_change(&format!("{}:", monster.name()), before, monster.health());
+	log!("{name} uses {attack}: {} damage to {target}.", damage.paint(Role::Bad));
+	ui::strike(Strike::Hero);
+	hurt(monster, damage);
 }
 
 fn wolf_bite(monster: &mut Monster) {
 	let damage = ALLY_DAMAGE.paint(Role::Bad);
-	println!("The {} bites {} for {damage} damage.", "wolf".paint(Role::Hero), monster.name());
+	log!("The {} bites {} for {damage} damage.", "wolf".paint(Role::Hero), monster.name());
+	hurt(monster, ALLY_DAMAGE);
+}
+
+fn hurt(monster: &mut Monster, damage: u16) {
 	let before = monster.health();
-	monster.take_damage(ALLY_DAMAGE);
-	health_change(&format!("{}:", monster.name()), before, monster.health());
+	monster.take_damage(damage);
+	ui::foe_health(&format!("{}:", monster.name()), before, monster.health());
 }
 
 fn monster_pattern(monster: &Monster, character: &mut Character, turn: u32) {
-	let multiplier = if turn.is_multiple_of(3) { 2 } else { 1 };
-	let damage = monster.attack() * multiplier;
-	println!("{} deals {} damage to {}.", monster.name(), damage.paint(Role::Bad), character.name());
-	let claw = if multiplier > 1 { "<<<<" } else { "<=" };
-	projectile(&claw.paint(Role::Monster), true);
+	let heavy = turn.is_multiple_of(3);
+	let damage = monster.attack() * if heavy { 2 } else { 1 };
+	log!("{} deals {} damage to {}.", monster.name(), damage.paint(Role::Bad), character.name());
+	ui::strike(if heavy { Strike::Heavy } else { Strike::Claw });
 	character.take_damage(damage);
 	if (turn + 1).is_multiple_of(3) {
-		println!("{} is gathering strength: its next hit will be doubled.", monster.name());
+		log!("{} is gathering strength: its next hit will be doubled.", monster.name());
 	}
 }

@@ -1,9 +1,8 @@
 use crate::adventure::Adventure;
 use crate::menus::Action;
-use crate::terminal::{choose, clear_screen};
+use crate::ui::{choose, log};
 
 mod adventure;
-mod animation;
 mod character;
 mod fight;
 mod health;
@@ -13,22 +12,23 @@ mod menus;
 mod monster;
 mod story;
 mod style;
-mod terminal;
+mod ui;
 
 fn main() {
 	story::title();
 
 	if choose(&["Start", "Quit"]) == 0 {
-		clear_screen();
+		ui::clear();
 		story::intro();
 		let mut character = menus::create_character();
 		story::welcome(&character);
 		let mut adventure = Adventure::default();
 
 		loop {
-			println!("\n{}", character.status());
+			character.show_hud();
+			ui::status(&character.status());
 			match Action::ALL[choose(&Action::ALL)] {
-				Action::CharacterInfo => println!("{character}"),
+				Action::CharacterInfo => ui::sheet(&character.to_string()),
 				Action::Inventory => menus::inventory(&mut character),
 				Action::Merchant => menus::merchant(&mut character),
 				Action::Blacksmith => menus::blacksmith(&mut character),
@@ -39,5 +39,5 @@ fn main() {
 		}
 	}
 
-	println!("Goodbye!");
+	log!("Goodbye!");
 }

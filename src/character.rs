@@ -1,12 +1,11 @@
 use std::fmt;
-use std::thread;
 use std::time::Duration;
 
-use crate::animation::health_change;
 use crate::health::Health;
 use crate::inventory::Inventory;
 use crate::item::{Effect, Item, POISON_DAMAGE, POISON_SECONDS, Recipe, Slot, Spell};
 use crate::style::{Paint, Painted, Role, coins};
+use crate::ui::{self, Hud, log};
 
 const MAX_MANA: u16 = 30;
 const HEALTH_PER_LEVEL: u16 = 10;
@@ -122,6 +121,17 @@ impl Character {
 		format!("{} lv.{level} | HP {} | mana {} | {}", self.name(), self.health, self.mana(), coins(self.gold))
 	}
 
+	pub fn show_hud(&self) {
+		ui::hud(&Hud {
+			gold: self.gold,
+			health: self.health,
+			level: self.level,
+			mana: self.mana,
+			max_mana: MAX_MANA,
+			title: format!("{} the {}", self.name(), self.class.name()),
+		});
+	}
+
 	pub fn skills(&self) -> &[Spell] {
 		&self.skills
 	}
@@ -132,7 +142,7 @@ impl Character {
 
 	pub fn cast(&mut self, spell: Spell) -> bool {
 		let Some(rest) = self.mana.checked_sub(spell.mana_cost()) else {
-			println!("{} for {spell}.", "Not enough mana".paint(Role::Bad));
+			log!("{} for {spell}.", "Not enough mana".paint(Role::Bad));
 			return false;
 		};
 		self.mana = rest;
@@ -165,20 +175,20 @@ impl Character {
 
 	pub fn earn(&mut self, amount: u16) {
 		self.gold += amount;
-		println!("You get {}.", coins(amount));
+		log!("You get {}.", coins(amount));
 	}
 
 	pub fn loot(&mut self, item: Item) {
 		if self.inventory.is_full() {
-			println!("{} for the {} it dropped.", "No room".paint(Role::Bad), item.name());
+			log!("{} for the {} it dropped.", "No room".paint(Role::Bad), item.name());
 		} else {
 			self.inventory.add(item);
-			println!("You pick up: {}", item.name());
+			log!("You pick up: {}", item.name());
 		}
 	}
 
 	pub fn gain_experience(&mut self, amount: u16) {
-		println!("You gain {} XP.", amount.paint(Role::Number));
+		log!("You gain {} XP.", amount.paint(Role::Number));
 		self.experience += amount;
 		while let Some(excess) = self.experience.checked_sub(self.max_experience) {
 			self.experience = excess;
@@ -187,8 +197,8 @@ impl Character {
 			self.health.swap_bonus(0, HEALTH_PER_LEVEL);
 			self.health.refill();
 			self.rest();
-			println!("{} You are now level {}.", "Level up!".paint(Role::Good), self.level.paint(Role::Number));
-			println!(
+			log!("{} You are now level {}.", "Level up!".paint(Role::Good), self.level.paint(Role::Number));
+			log!(
 				"Max HP {}, attack {}, health and mana restored.",
 				format!("+{HEALTH_PER_LEVEL}").paint(Role::Good),
 				format!("+{ATTACK_PER_LEVEL}").paint(Role::Number)
@@ -199,37 +209,37 @@ impl Character {
 	pub fn take_damage(&mut self, damage: u16) {
 		let before = self.health;
 		self.health.damage(damage);
-		health_change(&"Health:", before, self.health);
+		ui::hero_health(before, self.health);
 		if self.health.is_empty() {
 			self.deaths += 1;
 			self.health.revive();
-			println!("{} You come back to life.", "You died!".paint(Role::Bad));
-			health_change(&"Health:", Health::new(0, self.health.max()), self.health);
+			log!("{} You come back to life.", "You died!".paint(Role::Bad));
+			ui::hero_health(Health::new(0, self.health.max()), self.health);
 		}
 	}
 
 	pub fn buy(&mut self, item: Item) {
 		let is_upgrade = item.effect() == Some(Effect::UpgradeInventory);
 		if is_upgrade && !self.inventory.can_grow() {
-			println!("{}", "Your inventory cannot grow any further.".paint(Role::Bad));
+			log!("{}", "Your inventory cannot grow any further.".paint(Role::Bad));
 		} else if !is_upgrade && self.inventory.is_full() {
 			let limit = self.inventory.limit().paint(Role::Number);
-			println!("{} ({limit} items).", "Your inventory is full".paint(Role::Bad));
+			log!("{} ({limit} items).", "Your inventory is full".paint(Role::Bad));
 		} else if !self.pay(item.price()) {
-			println!("{}", "Not enough gold.".paint(Role::Bad));
+			log!("{}", "Not enough gold.".paint(Role::Bad));
 		} else if is_upgrade {
 			self.inventory.grow();
-			println!("Your inventory now holds {} items.", self.inventory.limit().paint(Role::Number));
+			log!("Your inventory now holds {} items.", self.inventory.limit().paint(Role::Number));
 		} else {
 			self.inventory.add(item);
-			println!("You got: {}", item.name());
+			log!("You got: {}", item.name());
 		}
 	}
 
 	pub fn craft(&mut self, recipe: &Recipe) {
 		let missing = recipe.materials.iter().find(|&&(item, needed)| self.inventory.count(item) < needed);
 		if let Some(&(item, needed)) = missing {
-			println!(
+			log!(
 				"{} {}: you have {}, you need {}.",
 				"Not enough".paint(Role::Bad),
 				item.name(),
@@ -243,40 +253,40 @@ impl Character {
 				}
 			}
 			self.inventory.add(recipe.result);
-			println!("You crafted: {}", recipe.result.name());
+			log!("You crafted: {}", recipe.result.name());
 		} else {
-			println!("{}", "Not enough gold to pay the blacksmith.".paint(Role::Bad));
+			log!("{}", "Not enough gold to pay the blacksmith.".paint(Role::Bad));
 		}
 	}
 
 	pub fn use_item(&mut self, item: Item) -> bool {
 		match item.effect() {
 			Some(Effect::Heal(_)) if self.health.is_full() => {
-				println!("{}", "You are already at full health.".paint(Role::Bad));
+				log!("{}", "You are already at full health.".paint(Role::Bad));
 				return false;
 			}
 			Some(Effect::Heal(amount)) => self.drink_health_potion(item, amount),
 			Some(Effect::Poison) => self.drink_poison(item),
 			Some(Effect::RestoreMana(_)) if self.mana == MAX_MANA => {
-				println!("{}", "Your mana is already full.".paint(Role::Bad));
+				log!("{}", "Your mana is already full.".paint(Role::Bad));
 				return false;
 			}
 			Some(Effect::RestoreMana(amount)) => {
-				println!("You use {}.", item.name());
+				log!("You use {}.", item.name());
 				self.mana = (self.mana + amount).min(MAX_MANA);
-				println!("Mana: {}", self.mana());
+				log!("Mana: {}", self.mana());
 			}
 			Some(Effect::LearnSpell(spell)) if self.skills.contains(&spell) => {
-				println!("{} {spell}.", "You already know".paint(Role::Bad));
+				log!("{} {spell}.", "You already know".paint(Role::Bad));
 				return false;
 			}
 			Some(Effect::LearnSpell(spell)) => {
 				self.skills.push(spell);
-				println!("You learned {spell}.");
+				log!("You learned {spell}.");
 			}
 			Some(Effect::Wear(slot, _)) => self.equip(item, slot),
 			Some(Effect::UpgradeInventory) | None => {
-				println!("{} is a crafting material: take it to the blacksmith.", item.name());
+				log!("{} is a crafting material: take it to the blacksmith.", item.name());
 				return false;
 			}
 		}
@@ -293,16 +303,16 @@ impl Character {
 	}
 
 	fn drink_health_potion(&mut self, potion: Item, amount: u16) {
-		println!("You use {}.", potion.name());
+		log!("You use {}.", potion.name());
 		let before = self.health;
 		self.health.heal(amount);
-		health_change(&"Health:", before, self.health);
+		ui::hero_health(before, self.health);
 	}
 
 	fn drink_poison(&mut self, potion: Item) {
-		println!("You use {}.", potion.name());
+		log!("You use {}.", potion.name());
 		for _ in 0..POISON_SECONDS {
-			thread::sleep(Duration::from_secs(1));
+			ui::pause(Duration::from_secs(1));
 			self.take_damage(POISON_DAMAGE);
 		}
 	}
@@ -318,7 +328,7 @@ impl Character {
 		if let Some(previous) = previous {
 			self.inventory.add(previous);
 		}
-		println!("You equipped {}. Health: {}", item.name(), self.health);
+		log!("You equipped {}. Health: {}", item.name(), self.health);
 	}
 }
 

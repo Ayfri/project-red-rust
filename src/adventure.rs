@@ -1,11 +1,10 @@
-use crate::animation::{flicker, reveal, typewrite};
 use crate::character::Character;
 use crate::fight::fight;
 use crate::item::{ADVENTURER_HAT, HEALTH_POTION, MANA_POTION, TROLL_SKIN, WOLF_FUR};
 use crate::monster::Monster;
 use crate::story::{BLACKSMITH, ELDER, MERCHANT, say};
 use crate::style::{Paint, Role};
-use crate::terminal::choose;
+use crate::ui::{self, decide, flicker, log, narrate, reveal};
 
 const SOFT_SCALES_DAMAGE: u16 = 40;
 const FLAME_ART: [&str; 5] =
@@ -76,13 +75,13 @@ impl Adventure {
 		if !confront(character, Monster::moss_wolf(), false) {
 			return;
 		}
-		typewrite("\nThe wolf drags itself to a hollow log. Two pups stare out at you.");
-		typewrite("Its muzzle is burnt. It tried to stop whoever carried the Ember through here.");
-		if choose(&["Spare the wolf", "Finish it"]) == 0 {
-			typewrite("You lower your weapon. The wolf watches you for a long time, then limps to its pups.");
+		narrate("\nThe wolf drags itself to a hollow log. Two pups stare out at you.");
+		narrate("Its muzzle is burnt. It tried to stop whoever carried the Ember through here.");
+		if decide(&["Spare the wolf", "Finish it"]) == 0 {
+			narrate("You lower your weapon. The wolf watches you for a long time, then limps to its pups.");
 			self.wolf = Some(WolfFate::Spared);
 		} else {
-			typewrite("It ends quickly. The pups do not come out again.");
+			narrate("It ends quickly. The pups do not come out again.");
 			character.loot(WOLF_FUR);
 			character.earn(10);
 			self.wolf = Some(WolfFate::Slain);
@@ -97,13 +96,13 @@ impl Adventure {
 		if !confront(character, Monster::bridge_troll(), false) {
 			return;
 		}
-		typewrite("\nThe troll drops to one knee. \"Wait,\" it growls. \"I was paid for this.\"");
-		if choose(&["Hear it out", "Finish it"]) == 0 {
-			typewrite("\"An old man. Gold to stop whoever followed him. He leaned on a staff of red rowan wood.\"");
-			typewrite("Plenty of people carry rowan, you tell yourself.");
+		narrate("\nThe troll drops to one knee. \"Wait,\" it growls. \"I was paid for this.\"");
+		if decide(&["Hear it out", "Finish it"]) == 0 {
+			narrate("\"An old man. Gold to stop whoever followed him. He leaned on a staff of red rowan wood.\"");
+			narrate("Plenty of people carry rowan, you tell yourself.");
 			self.troll = Some(TrollFate::Heard);
 		} else {
-			typewrite("In its purse: thirty coins, all stamped with the seal of Emberfall.");
+			narrate("In its purse: thirty coins, all stamped with the seal of Emberfall.");
 			character.loot(TROLL_SKIN);
 			character.earn(30);
 			self.troll = Some(TrollFate::Slain);
@@ -113,9 +112,9 @@ impl Adventure {
 
 	fn night(&mut self, character: &mut Character) {
 		open("Chapter 3: The Night of Ashes", "Shouts wake you. Men in grey cloaks are burning Emberfall.");
-		typewrite("The forge and the shop are both on fire. You can only reach one.");
+		narrate("The forge and the shop are both on fire. You can only reach one.");
 		let defence =
-			if choose(&["Defend the forge", "Defend the shop"]) == 0 { Defence::Forge } else { Defence::Shop };
+			if decide(&["Defend the forge", "Defend the shop"]) == 0 { Defence::Forge } else { Defence::Shop };
 		if !confront(character, Monster::ash_raider(), false) {
 			return;
 		}
@@ -123,18 +122,18 @@ impl Adventure {
 			Defence::Forge => {
 				say(BLACKSMITH, "You saved my anvil, and my neck. Take this, I made it years ago.");
 				character.loot(ADVENTURER_HAT);
-				typewrite(&format!("Across the square, what is left of {}'s shop collapses.", npc(MERCHANT)));
+				narrate(&format!("Across the square, what is left of {}'s shop collapses.", npc(MERCHANT)));
 			}
 			Defence::Shop => {
 				say(MERCHANT, "My whole stock. You saved it. Here, no charge. Don't get used to that.");
 				character.loot(HEALTH_POTION);
 				character.loot(HEALTH_POTION);
 				character.loot(MANA_POTION);
-				typewrite(&format!("Behind you, {} beats out the forge fire with a burnt arm.", npc(BLACKSMITH)));
+				narrate(&format!("Behind you, {} beats out the forge fire with a burnt arm.", npc(BLACKSMITH)));
 			}
 		}
-		typewrite("\nOn the raider, a note: \"Keep the village busy until moonrise.\" The wax is green.");
-		typewrite(&format!("Only one person in Emberfall seals with green wax, and {} is gone.", npc(ELDER)));
+		narrate("\nOn the raider, a note: \"Keep the village busy until moonrise.\" The wax is green.");
+		narrate(&format!("Only one person in Emberfall seals with green wax, and {} is gone.", npc(ELDER)));
 		self.defence = Some(defence);
 		self.chapter = Chapter::Gift;
 	}
@@ -143,19 +142,19 @@ impl Adventure {
 		open("Chapter 4: The Elder's Gift", "At the mouth of the Ember Cavern, the Elder waits with a clay cup.");
 		say(ELDER, "You came so far, and at night. Drink. An old recipe, for courage.");
 		if matches!(self.troll, Some(TrollFate::Heard)) {
-			typewrite("He leans on a staff of red rowan wood. You remember the troll.");
+			narrate("He leans on a staff of red rowan wood. You remember the troll.");
 		}
-		if choose(&["Drink it", "Pour it out"]) == 0 {
-			typewrite("It tastes of iron. Your knees give way.");
+		if decide(&["Drink it", "Pour it out"]) == 0 {
+			narrate("It tastes of iron. Your knees give way.");
 			character.take_damage(character.health().current() / 2);
 			say(ELDER, "Trusting. That is why I chose you.");
 		} else {
-			typewrite("Where the drink lands, the stone smokes.");
+			narrate("Where the drink lands, the stone smokes.");
 			say(ELDER, "A pity. It would have been painless.");
 		}
 		say(ELDER, "Did you think I sent you to save the Ember? I sent you to clear my road.");
 		say(ELDER, "The wolf, the bridge, my hired men in your village. You did it all so well.");
-		typewrite("He raises the Red Ember, and his shadow stands up without him.");
+		narrate("He raises the Red Ember, and his shadow stands up without him.");
 		self.chapter = Chapter::Duel;
 		self.duel(character);
 	}
@@ -165,13 +164,13 @@ impl Adventure {
 		if !confront(character, Monster::rowan(), false) {
 			return;
 		}
-		typewrite("\nHis staff splits. The Ember rolls into the dark, and something vast inhales.");
+		narrate("\nHis staff splits. The Ember rolls into the dark, and something vast inhales.");
 		say(ELDER, "Wait. I was old and afraid to die. The Ember would have given me another century.");
-		if choose(&["Show mercy", "End it"]) == 0 {
+		if decide(&["Show mercy", "End it"]) == 0 {
 			say(ELDER, "Then hear this. Under its left wing the scales are soft. Strike there first.");
 			self.rowan = Some(RowanFate::Spared);
 		} else {
-			typewrite("He does not get to finish his next sentence. His purse is heavy.");
+			narrate("He does not get to finish his next sentence. His purse is heavy.");
 			character.earn(40);
 			self.rowan = Some(RowanFate::Slain);
 		}
@@ -187,12 +186,12 @@ impl Adventure {
 		}
 		let mut wyrm = Monster::cinder_wyrm();
 		if matches!(self.rowan, Some(RowanFate::Spared)) {
-			typewrite("You remember where the scales are soft, and strike before it rises.");
+			narrate("You remember where the scales are soft, and strike before it rises.");
 			wyrm.take_damage(SOFT_SCALES_DAMAGE);
 		}
 		let wolf_helps = matches!(self.wolf, Some(WolfFate::Spared));
 		if wolf_helps {
-			typewrite("A grey shape slips past you: the wolf you spared, muzzle healed, teeth bare.");
+			narrate("A grey shape slips past you: the wolf you spared, muzzle healed, teeth bare.");
 		}
 		if !confront(character, wyrm, wolf_helps) {
 			return;
@@ -202,36 +201,36 @@ impl Adventure {
 	}
 
 	fn ending(&self) {
-		typewrite("\nThe wyrm folds its wings and does not rise again. The Ember lies at your feet, still warm.");
-		if choose(&["Return the Ember", "Keep the Ember"]) == 0 {
+		narrate("\nThe wyrm folds its wings and does not rise again. The Ember lies at your feet, still warm.");
+		if decide(&["Return the Ember", "Keep the Ember"]) == 0 {
 			reveal(&FLAME_ART, Role::Warning);
 			flicker(&FLAME_FRAMES, Role::Bad);
-			typewrite("The forge roars back to life. By dawn the whole village is standing around it.");
+			narrate("The forge roars back to life. By dawn the whole village is standing around it.");
 			self.epilogue();
-			println!("\n{}", "Ending: The Keeper of Embers".paint(Role::Good));
+			log!("\n{}", "Ending: The Keeper of Embers".paint(Role::Good));
 		} else {
 			flicker(&FLAME_FRAMES, Role::Bad);
-			typewrite("The heat climbs your arm and stays there. You feel you could live for centuries.");
-			typewrite("In Emberfall the forge stays cold, and soon someone sends a young hero after you.");
-			println!("\n{}", "Ending: The New Thief".paint(Role::Bad));
+			narrate("The heat climbs your arm and stays there. You feel you could live for centuries.");
+			narrate("In Emberfall the forge stays cold, and soon someone sends a young hero after you.");
+			log!("\n{}", "Ending: The New Thief".paint(Role::Bad));
 		}
-		println!("{}", "The End. Thank you for playing Project Red!".paint(Role::Title));
+		log!("{}", "The End. Thank you for playing Project Red!".paint(Role::Title));
 	}
 
 	fn epilogue(&self) {
 		match self.defence {
-			Some(Defence::Forge) => typewrite(&format!("{} rebuilds the shop for free.", npc(BLACKSMITH))),
-			Some(Defence::Shop) => typewrite(&format!("{} pays for the new anvil, and complains.", npc(MERCHANT))),
+			Some(Defence::Forge) => narrate(&format!("{} rebuilds the shop for free.", npc(BLACKSMITH))),
+			Some(Defence::Shop) => narrate(&format!("{} pays for the new anvil, and complains.", npc(MERCHANT))),
 			None => {}
 		}
 		match self.wolf {
-			Some(WolfFate::Spared) => typewrite("On cold nights, three wolves sleep against the forge wall."),
-			Some(WolfFate::Slain) => typewrite("Some nights, you hear pups crying in the woods."),
+			Some(WolfFate::Spared) => narrate("On cold nights, three wolves sleep against the forge wall."),
+			Some(WolfFate::Slain) => narrate("Some nights, you hear pups crying in the woods."),
 			None => {}
 		}
 		match self.rowan {
-			Some(RowanFate::Spared) => typewrite("The old man sweeps the forge floor, and never meets your eye."),
-			Some(RowanFate::Slain) => typewrite("Nobody speaks the Elder's name again."),
+			Some(RowanFate::Spared) => narrate("The old man sweeps the forge floor, and never meets your eye."),
+			Some(RowanFate::Slain) => narrate("Nobody speaks the Elder's name again."),
 			None => {}
 		}
 	}
@@ -242,18 +241,18 @@ fn npc(name: &str) -> String {
 }
 
 fn open(title: &str, scene: &str) {
-	println!();
-	typewrite(&title.paint(Role::Title).to_string());
-	typewrite(scene);
+	ui::print("");
+	narrate(&title.paint(Role::Title).to_string());
+	narrate(scene);
 }
 
 fn confront(character: &mut Character, monster: Monster, ally: bool) -> bool {
-	if choose(&["Face it", "Not yet"]) == 1 {
+	if decide(&["Face it", "Not yet"]) == 1 {
 		return false;
 	}
 	let won = fight(character, monster, ally);
 	if !won {
-		typewrite("You wake up by the village well, bruised but alive. Heal, gear up and try again.");
+		narrate("You wake up by the village well, bruised but alive. Heal, gear up and try again.");
 	}
 	won
 }

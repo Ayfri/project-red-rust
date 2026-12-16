@@ -1,6 +1,6 @@
-use crate::animation::{flicker, reveal, typewrite};
 use crate::character::Character;
 use crate::style::{Paint, Role};
+use crate::ui::{self, flicker, log, narrate, reveal};
 
 pub const ELDER: &str = "Elder Rowan";
 pub const MERCHANT: &str = "Mira";
@@ -18,23 +18,23 @@ const EMBER_FRAMES: [&str; 3] =
 	["        ~*^~  the ember  ~^*~", "        *^~*  the ember  *~^*", "        ^~*^  the ember  ^*~^"];
 
 pub fn say(speaker: &str, line: &str) {
-	typewrite(&format!("{}: \"{line}\"", speaker.paint(Role::Npc)));
+	narrate(&format!("{}: \"{line}\"", speaker.paint(Role::Npc)));
 }
 
 pub fn title() {
 	reveal(&TITLE_ART, Role::Bad);
 	flicker(&EMBER_FRAMES, Role::Warning);
-	println!("{}", "Welcome to Project Red!".paint(Role::Title));
+	log!("{}", "Welcome to Project Red!".paint(Role::Title));
 }
 
 pub fn intro() {
-	typewrite("\nYou reach Emberfall, a quiet village at the edge of the Whispering Woods.");
+	narrate("\nYou reach Emberfall, a quiet village at the edge of the Whispering Woods.");
 	say(ELDER, "A new face. Good, we could use one. Tell me who you are.");
 }
 
 pub fn welcome(character: &Character) {
 	let (merchant, blacksmith) = (MERCHANT.paint(Role::Npc), BLACKSMITH.paint(Role::Npc));
-	println!();
+	ui::print("");
 	say(ELDER, &format!("Welcome, {} the {}.", character.name(), character.class().name()));
 	say(
 		ELDER,

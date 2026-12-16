@@ -14,6 +14,8 @@ unused_qualifications = "warn"
 pedantic = { level = "warn", priority = -1 }
 nursery = { level = "warn", priority = -1 }
 missing_const_for_fn = "allow"
+print_stderr = "warn"
+print_stdout = "warn"
 str_to_string = "warn"
 unwrap_used = "warn"
 wildcard_enum_match_arm = "warn"

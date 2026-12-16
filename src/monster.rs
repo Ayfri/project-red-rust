@@ -3,6 +3,32 @@ use std::fmt;
 use crate::health::Health;
 use crate::item::{BOAR_LEATHER, Item, TROLL_SKIN, WOLF_FUR};
 use crate::style::{Paint, Painted, Role};
+use crate::ui::{Foe, Sprite};
+
+const GOBLIN: Sprite = [
+	[r"   ,     ,   ", r"   \(o.o)/   ", r"    /|=|\    ", r"     / \     "],
+	[r"   ,     ,   ", r"   \(-.-)/   ", r"    \|=|/    ", r"     / \     "],
+];
+const WOLF: Sprite = [
+	[r"  /\___/\    ", r" ( o   o )   ", r"  \  v  /~~  ", r"   m   m     "],
+	[r"  /\___/\    ", r" ( -   - )   ", r"  \  v  /~   ", r"   m   m     "],
+];
+const TROLL: Sprite = [
+	[r"    _____    ", r"   [ o o ]   ", r" ==| ~~~ |=# ", r"    /___\    "],
+	[r"    _____  # ", r"   [ o o ] | ", r" ==| ~o~ |=+ ", r"    /___\    "],
+];
+const RAIDER: Sprite = [
+	[r"     ___   | ", r"    /o o\  | ", r"   /|###|\-+ ", r"     / \     "],
+	[r"     ___  /  ", r"    /o o\/   ", r"   /|###|+   ", r"     / \     "],
+];
+const BETRAYER: Sprite = [
+	[r"    /^\    @ ", r"   (o_o)   | ", r"   /| |\---| ", r"   /___\   | "],
+	[r"    /^\    * ", r"   (-_-)   | ", r"   /| |\---| ", r"   /___\   | "],
+];
+const WYRM: Sprite = [
+	[r"      __/\__     ", r"  <^=( @  @ )=^> ", r"     \_VVVV_/~~~ ", r"      ^^  ^^     "],
+	[r"      __/\__     ", r" <^^=( @  @ )=^^>", r"     \_vvvv_/ ~~ ", r"      ^^  ^^     "],
+];
 
 pub struct Monster {
 	attack: u16,
@@ -12,6 +38,7 @@ pub struct Monster {
 	initiative: u16,
 	loot: Option<Item>,
 	name: &'static str,
+	sprite: &'static Sprite,
 }
 
 impl Monster {
@@ -24,6 +51,7 @@ impl Monster {
 			initiative: 10,
 			loot: None,
 			name: "Training Goblin",
+			sprite: &GOBLIN,
 		}
 	}
 
@@ -36,6 +64,7 @@ impl Monster {
 			initiative: 12,
 			loot: Some(WOLF_FUR),
 			name: "Moss Wolf",
+			sprite: &WOLF,
 		}
 	}
 
@@ -48,6 +77,7 @@ impl Monster {
 			initiative: 4,
 			loot: Some(TROLL_SKIN),
 			name: "Bridge Troll",
+			sprite: &TROLL,
 		}
 	}
 
@@ -60,6 +90,7 @@ impl Monster {
 			initiative: 9,
 			loot: Some(BOAR_LEATHER),
 			name: "Ash Raider",
+			sprite: &RAIDER,
 		}
 	}
 
@@ -72,6 +103,7 @@ impl Monster {
 			initiative: 13,
 			loot: None,
 			name: "Rowan the Betrayer",
+			sprite: &BETRAYER,
 		}
 	}
 
@@ -84,6 +116,7 @@ impl Monster {
 			initiative: 11,
 			loot: None,
 			name: "Cinder Wyrm",
+			sprite: &WYRM,
 		}
 	}
 
@@ -113,6 +146,10 @@ impl Monster {
 
 	pub fn name(&self) -> Painted<&'static str> {
 		self.name.paint(Role::Monster)
+	}
+
+	pub fn foe(&self) -> Foe {
+		Foe { health: self.health, name: self.name, sprite: self.sprite }
 	}
 
 	pub fn is_dead(&self) -> bool {
