@@ -1,7 +1,7 @@
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 
-fn style(codes: &str) -> Style {
+pub fn style(codes: &str) -> Style {
 	codes.split(';').fold(Style::new(), |style, code| match code {
 		"1" => style.bold(),
 		"2" => style.dim(),

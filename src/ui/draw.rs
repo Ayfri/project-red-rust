@@ -6,7 +6,6 @@ use ratatui::widgets::{Block, BorderType, Clear, List, ListState, Paragraph, Wra
 
 use super::{Foe, Hud, Sprite, Strike, ansi};
 use crate::health::Health;
-use crate::style::Role;
 
 const MIN_WIDTH: u16 = 60;
 const MIN_HEIGHT: u16 = 20;
@@ -72,14 +71,7 @@ fn framed(title: &str, color: Color) -> Block<'_> {
 }
 
 fn color(health: Health) -> Color {
-	let role = health.role();
-	if matches!(role, Role::Good) {
-		Color::Green
-	} else if matches!(role, Role::Warning) {
-		Color::LightYellow
-	} else {
-		Color::Red
-	}
+	ansi::style(health.role().code()).fg.unwrap_or_default()
 }
 
 fn bar(current: u16, max: u16, width: u16, color: Color) -> [Span<'static>; 2] {

@@ -18,7 +18,7 @@ pub enum Role {
 }
 
 impl Role {
-	const fn code(self) -> &'static str {
+	pub const fn code(self) -> &'static str {
 		match self {
 			Self::Bad => "31",
 			Self::Gold => "33",
