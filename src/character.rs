@@ -7,6 +7,10 @@ use crate::inventory::Inventory;
 use crate::item::{Effect, Item, POISON_DAMAGE, POISON_SECONDS, Recipe, Slot, Spell};
 use crate::style::{Paint, Painted, Role, coins};
 
+const MAX_MANA: u16 = 30;
+const HEALTH_PER_LEVEL: u16 = 10;
+const ATTACK_PER_LEVEL: u16 = 2;
+
 #[derive(Debug, Clone, Copy)]
 pub enum Class {
 	Human,
@@ -71,6 +75,7 @@ pub struct Character {
 	health: Health,
 	inventory: Inventory,
 	level: u16,
+	mana: u16,
 	max_experience: u16,
 	name: String,
 	skills: Vec<Spell>,
@@ -88,6 +93,7 @@ impl Character {
 			health: Health::new(max_health / 2, max_health),
 			inventory: Inventory::new(),
 			level: 1,
+			mana: MAX_MANA,
 			max_experience: 100,
 			name,
 			skills: vec![Spell::Punch],
@@ -106,8 +112,34 @@ impl Character {
 		self.health
 	}
 
+	pub fn mana(&self) -> Painted<String> {
+		format!("{}/{MAX_MANA}", self.mana).paint(Role::Mana)
+	}
+
 	pub fn status(&self) -> String {
-		format!("{} lv.{} | HP {} | {}", self.name(), self.level.paint(Role::Number), self.health, coins(self.gold))
+		let level = self.level.paint(Role::Number);
+		format!("{} lv.{level} | HP {} | mana {} | {}", self.name(), self.health, self.mana(), coins(self.gold))
+	}
+
+	pub fn skills(&self) -> &[Spell] {
+		&self.skills
+	}
+
+	pub fn attack_damage(&self) -> u16 {
+		3 + ATTACK_PER_LEVEL * self.level
+	}
+
+	pub fn cast(&mut self, spell: Spell) -> bool {
+		let Some(rest) = self.mana.checked_sub(spell.mana_cost()) else {
+			println!("{} for {spell}.", "Not enough mana".paint(Role::Bad));
+			return false;
+		};
+		self.mana = rest;
+		true
+	}
+
+	pub fn rest(&mut self) {
+		self.mana = MAX_MANA;
 	}
 
 	pub fn deaths(&self) -> u16 {
@@ -137,7 +169,15 @@ impl Character {
 			self.experience = excess;
 			self.level += 1;
 			self.max_experience += 50;
+			self.health.swap_bonus(0, HEALTH_PER_LEVEL);
+			self.health.refill();
+			self.rest();
 			println!("{} You are now level {}.", "Level up!".paint(Role::Good), self.level.paint(Role::Number));
+			println!(
+				"Max HP {}, attack {}, health and mana restored.",
+				format!("+{HEALTH_PER_LEVEL}").paint(Role::Good),
+				format!("+{ATTACK_PER_LEVEL}").paint(Role::Number)
+			);
 		}
 	}
 
@@ -200,6 +240,15 @@ impl Character {
 			}
 			Some(Effect::Heal(amount)) => self.drink_health_potion(item, amount),
 			Some(Effect::Poison) => self.drink_poison(item),
+			Some(Effect::RestoreMana(_)) if self.mana == MAX_MANA => {
+				println!("{}", "Your mana is already full.".paint(Role::Bad));
+				return false;
+			}
+			Some(Effect::RestoreMana(amount)) => {
+				println!("You use {}.", item.name());
+				self.mana = (self.mana + amount).min(MAX_MANA);
+				println!("Mana: {}", self.mana());
+			}
 			Some(Effect::LearnSpell(spell)) if self.skills.contains(&spell) => {
 				println!("{} {spell}.", "You already know".paint(Role::Bad));
 				return false;
@@ -259,6 +308,8 @@ impl fmt::Display for Character {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		writeln!(f, "\nName: {} ({}) lv.{}", self.name(), self.class.name(), self.level.paint(Role::Number))?;
 		writeln!(f, "Health: {}", self.health)?;
+		writeln!(f, "Mana: {}", self.mana())?;
+		writeln!(f, "Attack: {}", self.attack_damage().paint(Role::Number))?;
 		writeln!(f, "XP: {}", format!("{}/{}", self.experience, self.max_experience).paint(Role::Number))?;
 		writeln!(f, "Initiative: {}", self.initiative().paint(Role::Number))?;
 		let skills: Vec<String> = self.skills.iter().map(Spell::to_string).collect();

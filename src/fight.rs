@@ -1,10 +1,11 @@
+use std::fmt::Display;
+
 use crate::character::Character;
+use crate::item::Spell;
 use crate::menus;
 use crate::monster::Monster;
 use crate::style::{Paint, Role};
-use crate::terminal::choose;
-
-const BASIC_ATTACK_DAMAGE: u16 = 5;
+use crate::terminal::{choose, choose_or_back};
 
 pub fn training_fight(character: &mut Character) {
 	fight(character, Monster::training_goblin());
@@ -35,6 +36,7 @@ pub fn fight(character: &mut Character, mut monster: Monster) -> bool {
 	} else {
 		println!("{}", "You lost the fight.".paint(Role::Bad));
 	}
+	character.rest();
 	monster.is_dead()
 }
 
@@ -51,20 +53,51 @@ fn announce(character: &Character, monster: &Monster, player_first: bool) {
 
 fn character_turn(character: &mut Character, monster: &mut Monster) {
 	loop {
-		println!("Your turn, {} (HP {}):", character.name(), character.health());
-		if choose(&["Attack", "Inventory"]) == 0 {
-			let damage = BASIC_ATTACK_DAMAGE.paint(Role::Bad);
-			println!("{} uses Basic Attack: {damage} damage to {}.", character.name(), monster.name());
-			monster.take_damage(BASIC_ATTACK_DAMAGE);
-			println!("{monster}");
-			return;
-		}
-		if let Some(item) = menus::pick_item(character)
-			&& character.use_item(item)
-		{
-			return;
+		println!("Your turn, {} (HP {}, mana {}):", character.name(), character.health(), character.mana());
+		let attack = format!("Attack - {} damage", character.attack_damage().paint(Role::Bad));
+		match choose(&[attack.as_str(), "Inventory", "Spells"]) {
+			0 => {
+				strike(character, monster, "Basic Attack", character.attack_damage());
+				return;
+			}
+			1 => {
+				if let Some(item) = menus::pick_item(character)
+					&& character.use_item(item)
+				{
+					return;
+				}
+			}
+			_ => {
+				if let Some(spell) = pick_spell(character)
+					&& character.cast(spell)
+				{
+					strike(character, monster, spell, spell.damage());
+					return;
+				}
+			}
 		}
 	}
+}
+
+fn pick_spell(character: &Character) -> Option<Spell> {
+	let labels: Vec<String> = character
+		.skills()
+		.iter()
+		.map(|spell| {
+			let (damage, cost) = (spell.damage().paint(Role::Bad), spell.mana_cost().paint(Role::Mana));
+			format!("{spell} - {damage} damage, {cost} mana")
+		})
+		.collect();
+
+	println!("\n{}:", "Spells".paint(Role::Title));
+	choose_or_back(&labels).map(|index| character.skills()[index])
+}
+
+fn strike(character: &Character, monster: &mut Monster, attack: impl Display, damage: u16) {
+	let (name, target) = (character.name(), monster.name());
+	println!("{name} uses {attack}: {} damage to {target}.", damage.paint(Role::Bad));
+	monster.take_damage(damage);
+	println!("{monster}");
 }
 
 fn monster_pattern(monster: &Monster, character: &mut Character, turn: u32) {

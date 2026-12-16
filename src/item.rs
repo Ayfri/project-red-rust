@@ -29,6 +29,22 @@ pub enum Spell {
 	Fireball,
 }
 
+impl Spell {
+	pub fn damage(self) -> u16 {
+		match self {
+			Self::Punch => 8,
+			Self::Fireball => 18,
+		}
+	}
+
+	pub fn mana_cost(self) -> u16 {
+		match self {
+			Self::Punch => 5,
+			Self::Fireball => 15,
+		}
+	}
+}
+
 impl fmt::Display for Spell {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		write!(f, "{}", format!("{self:?}").paint(Role::Spell))
@@ -40,6 +56,7 @@ pub enum Effect {
 	Heal(u16),
 	LearnSpell(Spell),
 	Poison,
+	RestoreMana(u16),
 	UpgradeInventory,
 	Wear(Slot, u16),
 }
@@ -53,6 +70,7 @@ impl fmt::Display for Effect {
 				let seconds = POISON_SECONDS.paint(Role::Number);
 				write!(f, "hurts you, {} damage a second for {seconds} seconds", POISON_DAMAGE.paint(Role::Bad))
 			}
+			Self::RestoreMana(amount) => write!(f, "restores {} mana", amount.paint(Role::Mana)),
 			Self::UpgradeInventory => write!(f, "{} inventory slots", format!("+{UPGRADE_SIZE}").paint(Role::Number)),
 			Self::Wear(slot, bonus) => {
 				write!(f, "{} max HP, {slot}", format!("+{bonus}").paint(Role::Good))
@@ -104,6 +122,7 @@ impl fmt::Display for Item {
 }
 
 pub const HEALTH_POTION: Item = Item::new("Health Potion", 3, Some(Effect::Heal(50)));
+pub const MANA_POTION: Item = Item::new("Mana Potion", 5, Some(Effect::RestoreMana(20)));
 pub const POISON_POTION: Item = Item::new("Poison Potion", 6, Some(Effect::Poison));
 pub const FIREBALL_BOOK: Item = Item::new("Spell Book: Fireball", 25, Some(Effect::LearnSpell(Spell::Fireball)));
 pub const WOLF_FUR: Item = Item::new("Wolf Fur", 4, None);

@@ -21,6 +21,10 @@ impl Health {
 		self.current == self.max
 	}
 
+	pub fn refill(&mut self) {
+		self.current = self.max;
+	}
+
 	pub fn heal(&mut self, amount: u16) {
 		self.current = (self.current + amount).min(self.max);
 	}
