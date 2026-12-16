@@ -15,9 +15,9 @@ pub enum Class {
 /** One slot per body part, `None` while nothing is worn there. */
 #[derive(Debug, Default)]
 struct Equipment {
+	feet: Option<Item>,
 	head: Option<Item>,
 	torso: Option<Item>,
-	feet: Option<Item>,
 }
 
 impl fmt::Display for Equipment {

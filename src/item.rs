@@ -10,29 +10,29 @@ pub enum Slot {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Item {
+	/** Added to the max health while worn. */
+	health_bonus: u16,
 	name: &'static str,
 	price: u16,
 	/** `None` for anything that cannot be worn. */
 	slot: Option<Slot>,
-	/** Added to the max health while worn. */
-	health_bonus: u16,
 }
 
 impl Item {
 	/* `const fn` so that the constants below can call these. */
 	const fn new(name: &'static str, price: u16) -> Self {
 		Self {
+			health_bonus: 0,
 			name,
 			price,
 			slot: None,
-			health_bonus: 0,
 		}
 	}
 
 	const fn wearable(name: &'static str, price: u16, slot: Slot, health_bonus: u16) -> Self {
 		Self {
-			slot: Some(slot),
 			health_bonus,
+			slot: Some(slot),
 			..Self::new(name, price)
 		}
 	}
@@ -83,9 +83,9 @@ pub const ADVENTURER_TUNIC: Item = Item::wearable("Adventurer's Tunic", 5, Slot:
 pub const ADVENTURER_BOOTS: Item = Item::wearable("Adventurer's Boots", 5, Slot::Feet, 15);
 
 pub struct Recipe {
-	pub result: Item,
 	/** Each material with the quantity needed. */
 	pub materials: &'static [(Item, usize)],
+	pub result: Item,
 }
 
 impl fmt::Display for Recipe {
@@ -97,15 +97,15 @@ impl fmt::Display for Recipe {
 
 pub const RECIPES: &[Recipe] = &[
 	Recipe {
-		result: ADVENTURER_HAT,
 		materials: &[(RAVEN_FEATHER, 1), (BOAR_LEATHER, 1)],
+		result: ADVENTURER_HAT,
 	},
 	Recipe {
-		result: ADVENTURER_TUNIC,
 		materials: &[(WOLF_FUR, 2), (TROLL_SKIN, 1)],
+		result: ADVENTURER_TUNIC,
 	},
 	Recipe {
-		result: ADVENTURER_BOOTS,
 		materials: &[(WOLF_FUR, 1), (BOAR_LEATHER, 1)],
+		result: ADVENTURER_BOOTS,
 	},
 ];

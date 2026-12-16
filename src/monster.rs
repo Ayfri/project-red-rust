@@ -1,10 +1,10 @@
 use std::fmt;
 
 pub struct Monster {
-	name: &'static str,
-	max_health: u16,
-	health: u16,
 	attack: u16,
+	health: u16,
+	max_health: u16,
+	name: &'static str,
 }
 
 impl Monster {
@@ -12,10 +12,10 @@ impl Monster {
 	pub fn training_goblin() -> Self {
 		let max_health = 40;
 		Self {
-			name: "Training Goblin",
-			max_health,
-			health: max_health,
 			attack: 5,
+			health: max_health,
+			max_health,
+			name: "Training Goblin",
 		}
 	}
 
