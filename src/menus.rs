@@ -16,7 +16,15 @@ const STARTING_ITEMS: [Item; 9] = [
 	BOAR_LEATHER,
 	RAVEN_FEATHER,
 ];
-const MERCHANT_STOCK: [Item; 3] = [HEALTH_POTION, POISON_POTION, FIREBALL_BOOK];
+const MERCHANT_STOCK: [Item; 7] = [
+	HEALTH_POTION,
+	POISON_POTION,
+	FIREBALL_BOOK,
+	WOLF_FUR,
+	TROLL_SKIN,
+	BOAR_LEATHER,
+	RAVEN_FEATHER,
+];
 
 pub fn create_character() -> Character {
 	println!("Write your name:");
@@ -49,15 +57,14 @@ pub fn inventory(character: &mut Character) {
 }
 
 pub fn merchant(character: &mut Character) {
-	let mut choices: Vec<&str> = MERCHANT_STOCK.iter().map(Item::name).collect();
-	choices.push("Back");
+	let mut choices: Vec<String> = MERCHANT_STOCK.iter().map(Item::to_string).collect();
+	choices.push("Back".to_string());
 
 	loop {
-		println!("\nMerchant (everything is free):");
+		println!("\nMerchant (you have {}g):", character.gold());
 		let Some(&item) = MERCHANT_STOCK.get(choose(&choices)) else {
 			break;
 		};
-		character.add_item(item);
-		println!("You got: {}", item.name());
+		character.buy(item);
 	}
 }

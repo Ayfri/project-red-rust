@@ -46,6 +46,22 @@ impl Character {
 		self.health
 	}
 
+	pub fn gold(&self) -> u16 {
+		self.gold
+	}
+
+	/** Pays for the item and adds it to the inventory, unless there is not enough gold. */
+	pub fn buy(&mut self, item: Item) {
+		match self.gold.checked_sub(item.price()) {
+			Some(rest) => {
+				self.gold = rest;
+				self.add_item(item);
+				println!("You got: {}", item.name());
+			}
+			None => println!("Not enough gold."),
+		}
+	}
+
 	/** Identical items grouped with their count, in the order they first appear. */
 	pub fn stacks(&self) -> Vec<(&Item, usize)> {
 		let mut stacks: Vec<(&Item, usize)> = vec![];

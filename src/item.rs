@@ -33,7 +33,7 @@ pub fn stack_label(name: &str, count: usize) -> String {
 
 pub const HEALTH_POTION: Item = Item {
 	name: "Health Potion",
-	price: 100,
+	price: 3,
 };
 
 pub const POISON_POTION: Item = Item {
