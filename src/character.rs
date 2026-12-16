@@ -51,6 +51,10 @@ Inventory:
 		self.health
 	}
 
+	pub fn get_inventory(&self) -> &[Item] {
+		&self.inventory
+	}
+
 	pub fn add_item(&mut self, item: Item) {
 		self.inventory.push(item);
 	}
