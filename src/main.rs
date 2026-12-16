@@ -3,6 +3,7 @@ use crate::terminal::{choose, clear_screen};
 mod character;
 mod item;
 mod menus;
+mod monster;
 mod terminal;
 
 const MAIN_MENU_CHOICES: [&str; 2] = ["Start", "Quit"];
