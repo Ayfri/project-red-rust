@@ -1,3 +1,5 @@
+use std::fmt;
+
 use crate::character::{Character, Class};
 use crate::inventory::stack_label;
 use crate::item::{
@@ -19,6 +21,34 @@ const STARTING_ITEMS: [Item; 9] = [
 ];
 const MERCHANT_STOCK: [Item; 8] =
 	[HEALTH_POTION, POISON_POTION, FIREBALL_BOOK, WOLF_FUR, TROLL_SKIN, BOAR_LEATHER, RAVEN_FEATHER, INVENTORY_UPGRADE];
+
+#[derive(Clone, Copy)]
+pub enum Action {
+	CharacterInfo,
+	Inventory,
+	Merchant,
+	Blacksmith,
+	Training,
+	Quit,
+}
+
+impl Action {
+	pub const ALL: [Self; 6] =
+		[Self::CharacterInfo, Self::Inventory, Self::Merchant, Self::Blacksmith, Self::Training, Self::Quit];
+}
+
+impl fmt::Display for Action {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+		f.write_str(match self {
+			Self::CharacterInfo => "Character info",
+			Self::Inventory => "Inventory",
+			Self::Merchant => "Merchant",
+			Self::Blacksmith => "Blacksmith",
+			Self::Training => "Training",
+			Self::Quit => "Quit",
+		})
+	}
+}
 
 fn read_name() -> String {
 	loop {

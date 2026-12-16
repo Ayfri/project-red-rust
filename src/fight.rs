@@ -36,27 +36,23 @@ pub fn training_fight(character: &mut Character) {
 fn character_turn(character: &mut Character, monster: &mut Monster) {
 	loop {
 		println!("Your turn, {}:", character.name());
-		match choose(&["Attack", "Inventory"]) {
-			0 => {
-				println!("{} uses Basic Attack: {BASIC_ATTACK_DAMAGE} damage to {}.", character.name(), monster.name());
-				monster.take_damage(BASIC_ATTACK_DAMAGE);
-				println!("{monster}");
-				return;
-			}
-			1 => {
-				if let Some(item) = menus::pick_item(character)
-					&& character.use_item(item)
-				{
-					return;
-				}
-			}
-			_ => unreachable!(),
+		if choose(&["Attack", "Inventory"]) == 0 {
+			println!("{} uses Basic Attack: {BASIC_ATTACK_DAMAGE} damage to {}.", character.name(), monster.name());
+			monster.take_damage(BASIC_ATTACK_DAMAGE);
+			println!("{monster}");
+			return;
+		}
+		if let Some(item) = menus::pick_item(character)
+			&& character.use_item(item)
+		{
+			return;
 		}
 	}
 }
 
 fn goblin_pattern(goblin: &Monster, character: &mut Character, turn: u32) {
-	let damage = if turn.is_multiple_of(3) { goblin.attack() * 2 } else { goblin.attack() };
+	let multiplier = if turn.is_multiple_of(3) { 2 } else { 1 };
+	let damage = goblin.attack() * multiplier;
 	println!("{} deals {damage} damage to {}.", goblin.name(), character.name());
 	character.take_damage(damage);
 }
