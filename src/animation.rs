@@ -54,7 +54,7 @@ pub fn projectile(glyph: &impl Display, towards_left: bool) {
 	for step in 0..TRACK_WIDTH {
 		let column = if towards_left { TRACK_WIDTH - step } else { step };
 		print!("\r{:column$}{glyph}   ", "");
-		wait(14);
+		wait(9);
 	}
 	print!("\r{:1$}\r", "", TRACK_WIDTH + 8);
 }
@@ -82,7 +82,7 @@ pub fn health_change(label: &impl Display, before: Health, after: Health) {
 		for step in 0..=8 {
 			let current = if from > to { from - (from - to) * step / 8 } else { from + (to - from) * step / 8 };
 			print!("\r{label} {}", bar(current, after.max()).paint(after.role()));
-			wait(45);
+			wait(28);
 		}
 		print!("\r");
 	}

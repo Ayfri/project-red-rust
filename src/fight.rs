@@ -8,11 +8,13 @@ use crate::monster::Monster;
 use crate::style::{Paint, Role};
 use crate::terminal::{choose, choose_or_back};
 
+const ALLY_DAMAGE: u16 = 6;
+
 pub fn training_fight(character: &mut Character) {
-	fight(character, Monster::training_goblin());
+	fight(character, Monster::training_goblin(), false);
 }
 
-pub fn fight(character: &mut Character, mut monster: Monster) -> bool {
+pub fn fight(character: &mut Character, mut monster: Monster, wolf_helps: bool) -> bool {
 	let deaths = character.deaths();
 	let player_first = character.initiative() >= monster.initiative();
 	announce(character, &monster, player_first);
@@ -22,6 +24,9 @@ pub fn fight(character: &mut Character, mut monster: Monster) -> bool {
 		for player_acts in [player_first, !player_first] {
 			if player_acts {
 				character_turn(character, &mut monster);
+				if wolf_helps && !monster.is_dead() {
+					wolf_bite(&mut monster);
+				}
 			} else {
 				monster_pattern(&monster, character, turn);
 			}
@@ -104,6 +109,14 @@ fn strike(character: &Character, monster: &mut Monster, attack: impl Display, da
 	projectile(&"=>".paint(Role::Hero), false);
 	let before = monster.health();
 	monster.take_damage(damage);
+	health_change(&format!("{}:", monster.name()), before, monster.health());
+}
+
+fn wolf_bite(monster: &mut Monster) {
+	let damage = ALLY_DAMAGE.paint(Role::Bad);
+	println!("The {} bites {} for {damage} damage.", "wolf".paint(Role::Hero), monster.name());
+	let before = monster.health();
+	monster.take_damage(ALLY_DAMAGE);
 	health_change(&format!("{}:", monster.name()), before, monster.health());
 }
 

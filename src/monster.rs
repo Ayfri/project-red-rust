@@ -1,7 +1,7 @@
 use std::fmt;
 
 use crate::health::Health;
-use crate::item::{Item, TROLL_SKIN, WOLF_FUR};
+use crate::item::{BOAR_LEATHER, Item, TROLL_SKIN, WOLF_FUR};
 use crate::style::{Paint, Painted, Role};
 
 pub struct Monster {
@@ -41,22 +41,46 @@ impl Monster {
 
 	pub fn bridge_troll() -> Self {
 		Self {
-			attack: 8,
-			experience: 100,
+			attack: 9,
+			experience: 90,
 			gold: 25,
-			health: Health::full(70),
+			health: Health::full(80),
 			initiative: 4,
 			loot: Some(TROLL_SKIN),
 			name: "Bridge Troll",
 		}
 	}
 
+	pub fn ash_raider() -> Self {
+		Self {
+			attack: 9,
+			experience: 100,
+			gold: 30,
+			health: Health::full(70),
+			initiative: 9,
+			loot: Some(BOAR_LEATHER),
+			name: "Ash Raider",
+		}
+	}
+
+	pub fn rowan() -> Self {
+		Self {
+			attack: 10,
+			experience: 150,
+			gold: 0,
+			health: Health::full(100),
+			initiative: 13,
+			loot: None,
+			name: "Rowan the Betrayer",
+		}
+	}
+
 	pub fn cinder_wyrm() -> Self {
 		Self {
-			attack: 11,
-			experience: 200,
+			attack: 12,
+			experience: 250,
 			gold: 50,
-			health: Health::full(120),
+			health: Health::full(160),
 			initiative: 11,
 			loot: None,
 			name: "Cinder Wyrm",
