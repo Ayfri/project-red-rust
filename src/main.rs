@@ -16,7 +16,6 @@ fn main() {
 		let mut character = menus::create_character();
 
 		loop {
-			character.revive_if_dead();
 			match choose(&GAME_MENU_CHOICES) {
 				0 => println!("{character}"),
 				1 => menus::inventory(&mut character),

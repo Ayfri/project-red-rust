@@ -1,6 +1,8 @@
 use std::fmt;
+use std::thread;
+use std::time::Duration;
 
-use crate::item::{HEALTH_POTION, Item, stack_label};
+use crate::item::{HEALTH_POTION, Item, POISON_POTION, stack_label};
 
 #[derive(Debug)]
 pub enum Class {
@@ -59,8 +61,25 @@ impl Character {
 		}
 	}
 
+	/** 10 damage per second for 3 seconds. A character who dies on the way still takes the remaining seconds. */
+	pub fn take_poison(&mut self) {
+		if self.remove_item(&POISON_POTION) {
+			for _ in 0..3 {
+				thread::sleep(Duration::from_secs(1));
+				self.take_damage(10);
+			}
+		}
+	}
+
+	/** Every source of damage goes through here, so that a death is never missed. */
+	pub fn take_damage(&mut self, damage: u16) {
+		self.health = self.health.saturating_sub(damage);
+		println!("Health: {}/{}", self.health, self.max_health);
+		self.revive_if_dead();
+	}
+
 	/** The `dead` function of task 8: at 0 HP, the character comes back with half of its max health. */
-	pub fn revive_if_dead(&mut self) {
+	fn revive_if_dead(&mut self) {
 		if self.health == 0 {
 			self.health = self.max_health / 2;
 			println!("You died! You come back to life.\nHealth: {}/{}", self.health, self.max_health);

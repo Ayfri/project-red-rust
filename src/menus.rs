@@ -16,7 +16,7 @@ const STARTING_ITEMS: [Item; 9] = [
 	BOAR_LEATHER,
 	RAVEN_FEATHER,
 ];
-const MERCHANT_STOCK: [Item; 1] = [HEALTH_POTION];
+const MERCHANT_STOCK: [Item; 2] = [HEALTH_POTION, POISON_POTION];
 
 pub fn create_character() -> Character {
 	println!("Write your name:");
@@ -39,10 +39,10 @@ pub fn inventory(character: &mut Character) {
 		let Some(&(item, _)) = stacks.get(choose(&choices)) else {
 			break;
 		};
-		if *item == HEALTH_POTION {
-			character.take_potion();
-		} else {
-			println!("{} can't be used yet.", item.name());
+		match *item {
+			HEALTH_POTION => character.take_potion(),
+			POISON_POTION => character.take_poison(),
+			_ => println!("{} can't be used yet.", item.name()),
 		}
 	}
 }
