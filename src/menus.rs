@@ -1,0 +1,62 @@
+use crate::character::{Character, Class};
+use crate::item::{
+	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, RAVEN_FEATHER, TROLL_SKIN, WOLF_FUR,
+	stack_label,
+};
+use crate::terminal::{choose, input};
+
+const STARTING_ITEMS: [Item; 9] = [
+	HEALTH_POTION,
+	HEALTH_POTION,
+	HEALTH_POTION,
+	POISON_POTION,
+	FIREBALL_BOOK,
+	WOLF_FUR,
+	TROLL_SKIN,
+	BOAR_LEATHER,
+	RAVEN_FEATHER,
+];
+const MERCHANT_STOCK: [Item; 1] = [HEALTH_POTION];
+
+pub fn create_character() -> Character {
+	println!("Write your name:");
+	let mut character = Character::new(input(), Class::Elf, 100, 40, 1);
+	for item in STARTING_ITEMS {
+		character.add_item(item);
+	}
+	character
+}
+
+pub fn inventory(character: &mut Character) {
+	loop {
+		/* Rebuilt on every turn because using an item removes it from the inventory. */
+		let stacks = character.stacks();
+		let mut choices: Vec<String> = stacks.iter().map(|&(item, count)| stack_label(item.name(), count)).collect();
+		choices.push("Back".to_string());
+
+		println!("\nInventory:");
+		/* "Back" is the only choice with no stack at its index. */
+		let Some(&(item, _)) = stacks.get(choose(&choices)) else {
+			break;
+		};
+		if *item == HEALTH_POTION {
+			character.take_potion();
+		} else {
+			println!("{} can't be used yet.", item.name());
+		}
+	}
+}
+
+pub fn merchant(character: &mut Character) {
+	let mut choices: Vec<&str> = MERCHANT_STOCK.iter().map(Item::name).collect();
+	choices.push("Back");
+
+	loop {
+		println!("\nMerchant (everything is free):");
+		let Some(&item) = MERCHANT_STOCK.get(choose(&choices)) else {
+			break;
+		};
+		character.add_item(item);
+		println!("You got: {}", item.name());
+	}
+}

@@ -1,11 +1,13 @@
+use std::fmt;
+
 use crate::item::{HEALTH_POTION, Item, stack_label};
 
 #[derive(Debug)]
 pub enum Class {
-	ARCHER,
-	ELF,
-	WARRIOR,
-	WIZARD,
+	Archer,
+	Elf,
+	Warrior,
+	Wizard,
 }
 
 #[derive(Debug)]
@@ -19,40 +21,27 @@ pub struct Character {
 }
 
 impl Character {
-	pub const fn new(name: String, class: Class, max_health: u16, current_health: u16, level: u16) -> Character {
-		Character {
+	pub fn new(name: String, class: Class, max_health: u16, health: u16, level: u16) -> Self {
+		Self {
 			class,
-			health: current_health,
-			level,
+			health,
 			inventory: vec![],
+			level,
 			max_health,
 			name,
 		}
 	}
 
-	pub fn display(&self) {
-		println!(r"
-Name: {} ({:?}) lv.{}
-Health: {}/{}
-Inventory:
-{}
-		", self.name, self.class, self.level, self.health, self.max_health, self.get_stacks().iter()
-			.map(|&(item, count)| format!("- {}", stack_label(&item.display(), count)))
-			.collect::<Vec<_>>()
-			.join("\n")
-		);
-	}
-
-	pub fn get_name(&self) -> &str {
+	pub fn name(&self) -> &str {
 		&self.name
 	}
 
-	pub fn get_health(&self) -> u16 {
+	pub fn health(&self) -> u16 {
 		self.health
 	}
 
 	/** Identical items grouped with their count, in the order they first appear. */
-	pub fn get_stacks(&self) -> Vec<(&Item, usize)> {
+	pub fn stacks(&self) -> Vec<(&Item, usize)> {
 		let mut stacks: Vec<(&Item, usize)> = vec![];
 		for item in &self.inventory {
 			match stacks.iter_mut().find(|(stacked, _)| *stacked == item) {
@@ -84,5 +73,18 @@ Inventory:
 		};
 		self.inventory.remove(pos);
 		true
+	}
+}
+
+/** The character sheet, shown with `println!("{character}")`. */
+impl fmt::Display for Character {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+		writeln!(f, "\nName: {} ({:?}) lv.{}", self.name, self.class, self.level)?;
+		writeln!(f, "Health: {}/{}", self.health, self.max_health)?;
+		writeln!(f, "Inventory:")?;
+		for (item, count) in self.stacks() {
+			writeln!(f, "- {}", stack_label(&item.to_string(), count))?;
+		}
+		Ok(())
 	}
 }
