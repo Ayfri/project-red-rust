@@ -9,6 +9,7 @@ mod inventory;
 mod item;
 mod menus;
 mod monster;
+mod story;
 mod style;
 mod terminal;
 
@@ -17,9 +18,12 @@ fn main() {
 
 	if choose(&["Start", "Quit"]) == 0 {
 		clear_screen();
+		story::intro();
 		let mut character = menus::create_character();
+		story::welcome(&character);
 
 		loop {
+			println!("\n{}", character.status());
 			match Action::ALL[choose(&Action::ALL)] {
 				Action::CharacterInfo => println!("{character}"),
 				Action::Inventory => menus::inventory(&mut character),

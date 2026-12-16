@@ -4,7 +4,7 @@ use crate::item::Item;
 use crate::style::{Paint, Role};
 
 const STARTING_LIMIT: usize = 10;
-const UPGRADE_SIZE: usize = 10;
+pub const UPGRADE_SIZE: usize = 10;
 const MAX_LIMIT: usize = STARTING_LIMIT + 3 * UPGRADE_SIZE;
 
 #[derive(Debug)]

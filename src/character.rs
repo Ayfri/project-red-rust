@@ -4,8 +4,8 @@ use std::time::Duration;
 
 use crate::health::Health;
 use crate::inventory::Inventory;
-use crate::item::{Effect, Item, Recipe, Slot, Spell};
-use crate::style::{Paint, Painted, Role};
+use crate::item::{Effect, Item, POISON_DAMAGE, POISON_SECONDS, Recipe, Slot, Spell};
+use crate::style::{Paint, Painted, Role, coins};
 
 #[derive(Debug, Clone, Copy)]
 pub enum Class {
@@ -40,7 +40,8 @@ impl Class {
 
 impl fmt::Display for Class {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		write!(f, "{} ({} HP)", self.name(), self.max_health().paint(Role::Number))
+		let health = self.max_health().paint(Role::Number);
+		write!(f, "{} ({health} HP, initiative {})", self.name(), self.initiative().paint(Role::Number))
 	}
 }
 
@@ -95,6 +96,18 @@ impl Character {
 
 	pub fn name(&self) -> Painted<&str> {
 		self.name.as_str().paint(Role::Hero)
+	}
+
+	pub fn class(&self) -> Class {
+		self.class
+	}
+
+	pub fn health(&self) -> Health {
+		self.health
+	}
+
+	pub fn status(&self) -> String {
+		format!("{} lv.{} | HP {} | {}", self.name(), self.level.paint(Role::Number), self.health, coins(self.gold))
 	}
 
 	pub fn deaths(&self) -> u16 {
@@ -181,6 +194,10 @@ impl Character {
 
 	pub fn use_item(&mut self, item: Item) -> bool {
 		match item.effect() {
+			Some(Effect::Heal(_)) if self.health.is_full() => {
+				println!("{}", "You are already at full health.".paint(Role::Bad));
+				return false;
+			}
 			Some(Effect::Heal(amount)) => self.drink_health_potion(item, amount),
 			Some(Effect::Poison) => self.drink_poison(item),
 			Some(Effect::LearnSpell(spell)) if self.skills.contains(&spell) => {
@@ -193,7 +210,7 @@ impl Character {
 			}
 			Some(Effect::Wear(slot, _)) => self.equip(item, slot),
 			Some(Effect::UpgradeInventory) | None => {
-				println!("{} {}.", item.name(), "can't be used yet".paint(Role::Bad));
+				println!("{} is a crafting material: take it to the blacksmith.", item.name());
 				return false;
 			}
 		}
@@ -217,9 +234,9 @@ impl Character {
 
 	fn drink_poison(&mut self, potion: Item) {
 		println!("You use {}.", potion.name());
-		for _ in 0..3 {
+		for _ in 0..POISON_SECONDS {
 			thread::sleep(Duration::from_secs(1));
-			self.take_damage(10);
+			self.take_damage(POISON_DAMAGE);
 		}
 	}
 

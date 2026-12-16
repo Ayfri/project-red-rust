@@ -17,6 +17,10 @@ impl Health {
 		self.current == 0
 	}
 
+	pub fn is_full(self) -> bool {
+		self.current == self.max
+	}
+
 	pub fn heal(&mut self, amount: u16) {
 		self.current = (self.current + amount).min(self.max);
 	}

@@ -1,12 +1,26 @@
 use std::fmt;
 
+use crate::inventory::UPGRADE_SIZE;
 use crate::style::{Paint, Painted, Role, coins};
+
+pub const POISON_DAMAGE: u16 = 10;
+pub const POISON_SECONDS: u16 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Slot {
 	Head,
 	Torso,
 	Feet,
+}
+
+impl fmt::Display for Slot {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+		f.write_str(match self {
+			Self::Head => "head",
+			Self::Torso => "torso",
+			Self::Feet => "feet",
+		})
+	}
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,6 +44,23 @@ pub enum Effect {
 	Wear(Slot, u16),
 }
 
+impl fmt::Display for Effect {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+		match *self {
+			Self::Heal(amount) => write!(f, "restores {} HP", amount.paint(Role::Number)),
+			Self::LearnSpell(spell) => write!(f, "teaches {spell}"),
+			Self::Poison => {
+				let seconds = POISON_SECONDS.paint(Role::Number);
+				write!(f, "hurts you, {} damage a second for {seconds} seconds", POISON_DAMAGE.paint(Role::Bad))
+			}
+			Self::UpgradeInventory => write!(f, "{} inventory slots", format!("+{UPGRADE_SIZE}").paint(Role::Number)),
+			Self::Wear(slot, bonus) => {
+				write!(f, "{} max HP, {slot}", format!("+{bonus}").paint(Role::Good))
+			}
+		}
+	}
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Item {
 	effect: Option<Effect>,
@@ -44,6 +75,10 @@ impl Item {
 
 	pub fn effect(&self) -> Option<Effect> {
 		self.effect
+	}
+
+	pub fn description(&self) -> String {
+		self.effect.map_or_else(|| "crafting material".to_owned(), |effect| effect.to_string())
 	}
 
 	pub fn health_bonus(&self) -> u16 {
@@ -93,7 +128,7 @@ impl fmt::Display for Recipe {
 			.iter()
 			.map(|&(item, count)| format!("{} {}", count.paint(Role::Number), item.name()))
 			.collect();
-		write!(f, "{} ({})", self.result.name(), materials.join(", "))
+		write!(f, "{} ({}) - {}", self.result.name(), materials.join(", "), self.result.description())
 	}
 }
 

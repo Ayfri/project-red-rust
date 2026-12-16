@@ -6,6 +6,7 @@ use crate::item::{
 	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, POISON_POTION, RAVEN_FEATHER, RECIPES,
 	TROLL_SKIN, WOLF_FUR,
 };
+use crate::story::{BLACKSMITH, MERCHANT, say};
 use crate::style::{Paint, Role, coins};
 use crate::terminal::{choose, choose_or_back, input};
 
@@ -77,7 +78,10 @@ pub fn create_character() -> Character {
 
 pub fn pick_item(character: &Character) -> Option<Item> {
 	let stacks = character.inventory().stacks();
-	let labels: Vec<String> = stacks.iter().map(|&(item, count)| stack_label(&item.name(), count)).collect();
+	let labels: Vec<String> = stacks
+		.iter()
+		.map(|&(item, count)| format!("{} - {}", stack_label(&item.name(), count), item.description()))
+		.collect();
 
 	println!("\n{}:", "Inventory".paint(Role::Title));
 	choose_or_back(&labels).map(|index| stacks[index].0)
@@ -90,6 +94,8 @@ pub fn inventory(character: &mut Character) {
 }
 
 pub fn blacksmith(character: &mut Character) {
+	println!();
+	say(BLACKSMITH, "Bring me materials and I'll make you something that keeps you alive.");
 	loop {
 		let title = "Blacksmith".paint(Role::Title);
 		println!("\n{title} ({} per craft, you have {}):", coins(5), coins(character.gold()));
@@ -101,9 +107,12 @@ pub fn blacksmith(character: &mut Character) {
 }
 
 pub fn merchant(character: &mut Character) {
+	let labels: Vec<String> = MERCHANT_STOCK.iter().map(|item| format!("{item} - {}", item.description())).collect();
+	println!();
+	say(MERCHANT, "Potions, leather, feathers. Coin first, questions later.");
 	loop {
 		println!("\n{} (you have {}):", "Merchant".paint(Role::Title), coins(character.gold()));
-		let Some(index) = choose_or_back(&MERCHANT_STOCK) else {
+		let Some(index) = choose_or_back(&labels) else {
 			break;
 		};
 		character.buy(MERCHANT_STOCK[index]);
