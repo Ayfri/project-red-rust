@@ -25,6 +25,14 @@ impl Class {
 			Class::Dwarf => 120,
 		}
 	}
+
+	pub fn initiative(self) -> u16 {
+		match self {
+			Class::Human => 10,
+			Class::Elf => 15,
+			Class::Dwarf => 5,
+		}
+	}
 }
 
 impl fmt::Display for Class {
@@ -54,11 +62,13 @@ pub struct Character {
 	class: Class,
 	deaths: u16,
 	equipment: Equipment,
+	experience: u16,
 	gold: u16,
 	health: u16,
 	inventory: Vec<Item>,
 	inventory_limit: usize,
 	level: u16,
+	max_experience: u16,
 	max_health: u16,
 	name: String,
 	skills: Vec<&'static str>,
@@ -71,11 +81,13 @@ impl Character {
 			class,
 			deaths: 0,
 			equipment: Equipment::default(),
+			experience: 0,
 			gold: 100,
 			health: max_health / 2,
 			inventory: vec![],
 			inventory_limit: STARTING_INVENTORY_LIMIT,
 			level: 1,
+			max_experience: 100,
 			max_health,
 			name,
 			skills: vec!["Punch"],
@@ -88,6 +100,21 @@ impl Character {
 
 	pub fn deaths(&self) -> u16 {
 		self.deaths
+	}
+
+	pub fn initiative(&self) -> u16 {
+		self.class.initiative()
+	}
+
+	pub fn gain_experience(&mut self, amount: u16) {
+		println!("You gain {amount} XP.");
+		self.experience += amount;
+		while let Some(excess) = self.experience.checked_sub(self.max_experience) {
+			self.experience = excess;
+			self.level += 1;
+			self.max_experience += 50;
+			println!("Level up! You are now level {}.", self.level);
+		}
 	}
 
 	pub fn gold(&self) -> u16 {
@@ -234,6 +261,8 @@ impl fmt::Display for Character {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		writeln!(f, "\nName: {} ({:?}) lv.{}", self.name, self.class, self.level)?;
 		writeln!(f, "Health: {}/{}", self.health, self.max_health)?;
+		writeln!(f, "XP: {}/{}", self.experience, self.max_experience)?;
+		writeln!(f, "Initiative: {}", self.initiative())?;
 		writeln!(f, "Skills: {}", self.skills.join(", "))?;
 		writeln!(f, "Gold: {}", self.gold)?;
 		write!(f, "Equipment:\n{}", self.equipment)?;

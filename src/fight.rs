@@ -9,21 +9,25 @@ pub fn training_fight(character: &mut Character) {
 	let mut goblin = Monster::training_goblin();
 	let deaths = character.deaths();
 
-	for turn in 1.. {
-		println!("\n--- Turn {turn} ---");
-		character_turn(character, &mut goblin);
-		if goblin.is_dead() || character.deaths() > deaths {
-			break;
-		}
+	let player_first = character.initiative() >= goblin.initiative();
 
-		goblin_pattern(&goblin, character, turn);
-		if character.deaths() > deaths {
-			break;
+	'fight: for turn in 1.. {
+		println!("\n--- Turn {turn} ---");
+		for player_acts in [player_first, !player_first] {
+			if player_acts {
+				character_turn(character, &mut goblin);
+			} else {
+				goblin_pattern(&goblin, character, turn);
+			}
+			if goblin.is_dead() || character.deaths() > deaths {
+				break 'fight;
+			}
 		}
 	}
 
 	if goblin.is_dead() {
 		println!("You won the fight!");
+		character.gain_experience(goblin.experience());
 	} else {
 		println!("You lost the fight.");
 	}

@@ -2,7 +2,9 @@ use std::fmt;
 
 pub struct Monster {
 	attack: u16,
+	experience: u16,
 	health: u16,
+	initiative: u16,
 	max_health: u16,
 	name: &'static str,
 }
@@ -12,7 +14,9 @@ impl Monster {
 		let max_health = 40;
 		Self {
 			attack: 5,
+			experience: 40,
 			health: max_health,
+			initiative: 10,
 			max_health,
 			name: "Training Goblin",
 		}
@@ -20,6 +24,14 @@ impl Monster {
 
 	pub fn attack(&self) -> u16 {
 		self.attack
+	}
+
+	pub fn experience(&self) -> u16 {
+		self.experience
+	}
+
+	pub fn initiative(&self) -> u16 {
+		self.initiative
 	}
 
 	pub fn name(&self) -> &'static str {
