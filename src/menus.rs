@@ -54,25 +54,9 @@ pub fn pick_item(character: &Character) -> Option<Item> {
 	stacks.get(choose(&choices)).map(|&(item, _)| *item)
 }
 
-pub fn use_item(character: &mut Character, item: Item) -> bool {
-	match item {
-		HEALTH_POTION => character.take_potion(),
-		POISON_POTION => character.take_poison(),
-		FIREBALL_BOOK => return character.spell_book(),
-		other => match other.slot() {
-			Some(slot) => character.equip(other, slot),
-			None => {
-				println!("{} can't be used yet.", other.name());
-				return false;
-			}
-		},
-	}
-	true
-}
-
 pub fn inventory(character: &mut Character) {
 	while let Some(item) = pick_item(character) {
-		use_item(character, item);
+		character.use_item(item);
 	}
 }
 

@@ -2,7 +2,7 @@ use std::fmt;
 use std::thread;
 use std::time::Duration;
 
-use crate::item::{FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, POISON_POTION, Recipe, Slot, stack_label};
+use crate::item::{Effect, Item, Recipe, Slot, Spell, stack_label};
 
 const STARTING_INVENTORY_LIMIT: usize = 10;
 const INVENTORY_UPGRADE_SIZE: usize = 10;
@@ -69,7 +69,7 @@ pub struct Character {
 	max_experience: u16,
 	max_health: u16,
 	name: String,
-	skills: Vec<&'static str>,
+	skills: Vec<Spell>,
 }
 
 impl Character {
@@ -88,7 +88,7 @@ impl Character {
 			max_experience: 100,
 			max_health,
 			name,
-			skills: vec!["Punch"],
+			skills: vec![Spell::Punch],
 		}
 	}
 
@@ -123,34 +123,68 @@ impl Character {
 		self.inventory.len() >= self.inventory_limit
 	}
 
-	fn upgrade_inventory_slot(&mut self) {
-		self.inventory_limit += INVENTORY_UPGRADE_SIZE;
-		println!("Your inventory now holds {} items.", self.inventory_limit);
+	fn pay(&mut self, price: u16) -> bool {
+		let Some(rest) = self.gold.checked_sub(price) else {
+			return false;
+		};
+		self.gold = rest;
+		true
 	}
 
 	pub fn buy(&mut self, item: Item) {
-		let is_upgrade = item == INVENTORY_UPGRADE;
+		let is_upgrade = item.effect() == Some(Effect::UpgradeInventory);
 		if is_upgrade && self.inventory_limit == MAX_INVENTORY_LIMIT {
 			println!("Your inventory cannot grow any further.");
 		} else if !is_upgrade && self.is_inventory_full() {
 			println!("Your inventory is full ({} items).", self.inventory_limit);
-		} else if let Some(rest) = self.gold.checked_sub(item.price()) {
-			self.gold = rest;
-			if is_upgrade {
-				self.upgrade_inventory_slot();
-			} else {
-				self.add_item(item);
-				println!("You got: {}", item.name());
-			}
-		} else {
+		} else if !self.pay(item.price()) {
 			println!("Not enough gold.");
+		} else if is_upgrade {
+			self.inventory_limit += INVENTORY_UPGRADE_SIZE;
+			println!("Your inventory now holds {} items.", self.inventory_limit);
+		} else {
+			self.add_item(item);
+			println!("You got: {}", item.name());
 		}
 	}
 
-	pub fn equip(&mut self, item: Item, slot: Slot) {
-		if !self.remove_item(&item) {
-			return;
+	pub fn use_item(&mut self, item: Item) -> bool {
+		match item.effect() {
+			Some(Effect::Heal(amount)) => self.drink_health_potion(item, amount),
+			Some(Effect::Poison) => self.drink_poison(item),
+			Some(Effect::LearnSpell(spell)) if self.skills.contains(&spell) => {
+				println!("You already know {spell}.");
+				return false;
+			}
+			Some(Effect::LearnSpell(spell)) => {
+				self.skills.push(spell);
+				println!("You learned {spell}.");
+			}
+			Some(Effect::Wear(slot, _)) => self.equip(item, slot),
+			Some(Effect::UpgradeInventory) | None => {
+				println!("{} can't be used yet.", item.name());
+				return false;
+			}
 		}
+		self.remove_item(item);
+		true
+	}
+
+	fn drink_health_potion(&mut self, potion: Item, amount: u16) {
+		println!("You use {}.", potion.name());
+		self.health = (self.health + amount).min(self.max_health);
+		println!("Health: {}/{}", self.health, self.max_health);
+	}
+
+	fn drink_poison(&mut self, potion: Item) {
+		println!("You use {}.", potion.name());
+		for _ in 0..3 {
+			thread::sleep(Duration::from_secs(1));
+			self.take_damage(10);
+		}
+	}
+
+	fn equip(&mut self, item: Item, slot: Slot) {
 		let worn = match slot {
 			Slot::Head => &mut self.equipment.head,
 			Slot::Torso => &mut self.equipment.torso,
@@ -166,14 +200,13 @@ impl Character {
 	}
 
 	pub fn craft(&mut self, recipe: &Recipe) {
-		let missing = recipe.materials.iter().find(|&&(item, needed)| self.count(&item) < needed);
+		let missing = recipe.materials.iter().find(|&&(item, needed)| self.count(item) < needed);
 		if let Some(&(item, needed)) = missing {
-			println!("Not enough {}: you have {}, you need {needed}.", item.name(), self.count(&item));
-		} else if let Some(rest) = self.gold.checked_sub(recipe.result.price()) {
-			self.gold = rest;
+			println!("Not enough {}: you have {}, you need {needed}.", item.name(), self.count(item));
+		} else if self.pay(recipe.result.price()) {
 			for &(item, needed) in recipe.materials {
 				for _ in 0..needed {
-					self.remove_item(&item);
+					self.remove_item(item);
 				}
 			}
 			self.add_item(recipe.result);
@@ -194,36 +227,6 @@ impl Character {
 		stacks
 	}
 
-	pub fn take_potion(&mut self) {
-		if self.remove_item(&HEALTH_POTION) {
-			println!("You use {}.", HEALTH_POTION.name());
-			self.health = (self.health + 50).min(self.max_health);
-			println!("Health: {}/{}", self.health, self.max_health);
-		}
-	}
-
-	pub fn take_poison(&mut self) {
-		if self.remove_item(&POISON_POTION) {
-			println!("You use {}.", POISON_POTION.name());
-			for _ in 0..3 {
-				thread::sleep(Duration::from_secs(1));
-				self.take_damage(10);
-			}
-		}
-	}
-
-	pub fn spell_book(&mut self) -> bool {
-		if self.skills.contains(&"Fireball") {
-			println!("You already know Fireball.");
-			return false;
-		}
-		if self.remove_item(&FIREBALL_BOOK) {
-			self.skills.push("Fireball");
-			println!("You learned Fireball.");
-		}
-		true
-	}
-
 	pub fn take_damage(&mut self, damage: u16) {
 		self.health = self.health.saturating_sub(damage);
 		println!("Health: {}/{}", self.health, self.max_health);
@@ -242,16 +245,14 @@ impl Character {
 		self.inventory.push(item);
 	}
 
-	pub fn count(&self, item: &Item) -> usize {
-		self.inventory.iter().filter(|owned| *owned == item).count()
+	fn count(&self, item: Item) -> usize {
+		self.inventory.iter().filter(|&&owned| owned == item).count()
 	}
 
-	pub fn remove_item(&mut self, item: &Item) -> bool {
-		let Some(pos) = self.inventory.iter().position(|i| i == item) else {
-			return false;
-		};
-		self.inventory.remove(pos);
-		true
+	fn remove_item(&mut self, item: Item) {
+		if let Some(position) = self.inventory.iter().position(|&owned| owned == item) {
+			self.inventory.remove(position);
+		}
 	}
 }
 
@@ -261,7 +262,8 @@ impl fmt::Display for Character {
 		writeln!(f, "Health: {}/{}", self.health, self.max_health)?;
 		writeln!(f, "XP: {}/{}", self.experience, self.max_experience)?;
 		writeln!(f, "Initiative: {}", self.initiative())?;
-		writeln!(f, "Skills: {}", self.skills.join(", "))?;
+		let skills: Vec<String> = self.skills.iter().map(Spell::to_string).collect();
+		writeln!(f, "Skills: {}", skills.join(", "))?;
 		writeln!(f, "Gold: {}", self.gold)?;
 		write!(f, "Equipment:\n{}", self.equipment)?;
 		writeln!(f, "Inventory ({}/{}):", self.inventory.len(), self.inventory_limit)?;

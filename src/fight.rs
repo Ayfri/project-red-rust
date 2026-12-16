@@ -45,7 +45,7 @@ fn character_turn(character: &mut Character, monster: &mut Monster) {
 			}
 			1 => {
 				if let Some(item) = menus::pick_item(character)
-					&& menus::use_item(character, item)
+					&& character.use_item(item)
 				{
 					return;
 				}

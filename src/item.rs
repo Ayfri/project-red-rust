@@ -8,28 +8,47 @@ pub enum Slot {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Spell {
+	Punch,
+	Fireball,
+}
+
+impl fmt::Display for Spell {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+		write!(f, "{self:?}")
+	}
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Effect {
+	Heal(u16),
+	LearnSpell(Spell),
+	Poison,
+	UpgradeInventory,
+	Wear(Slot, u16),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Item {
-	health_bonus: u16,
+	effect: Option<Effect>,
 	name: &'static str,
 	price: u16,
-	slot: Option<Slot>,
 }
 
 impl Item {
-	const fn new(name: &'static str, price: u16) -> Self {
-		Self { health_bonus: 0, name, price, slot: None }
+	const fn new(name: &'static str, price: u16, effect: Option<Effect>) -> Self {
+		Self { effect, name, price }
 	}
 
-	const fn wearable(name: &'static str, price: u16, slot: Slot, health_bonus: u16) -> Self {
-		Self { health_bonus, slot: Some(slot), ..Self::new(name, price) }
-	}
-
-	pub fn slot(&self) -> Option<Slot> {
-		self.slot
+	pub fn effect(&self) -> Option<Effect> {
+		self.effect
 	}
 
 	pub fn health_bonus(&self) -> u16 {
-		self.health_bonus
+		match self.effect {
+			Some(Effect::Wear(_, bonus)) => bonus,
+			_ => 0,
+		}
 	}
 
 	pub fn name(&self) -> &'static str {
@@ -51,18 +70,18 @@ pub fn stack_label(name: &str, count: usize) -> String {
 	if count > 1 { format!("{name} x{count}") } else { name.to_string() }
 }
 
-pub const HEALTH_POTION: Item = Item::new("Health Potion", 3);
-pub const POISON_POTION: Item = Item::new("Poison Potion", 6);
-pub const FIREBALL_BOOK: Item = Item::new("Spell Book: Fireball", 25);
-pub const WOLF_FUR: Item = Item::new("Wolf Fur", 4);
-pub const TROLL_SKIN: Item = Item::new("Troll Skin", 7);
-pub const BOAR_LEATHER: Item = Item::new("Boar Leather", 3);
-pub const RAVEN_FEATHER: Item = Item::new("Raven Feather", 1);
-pub const INVENTORY_UPGRADE: Item = Item::new("Inventory Upgrade", 30);
+pub const HEALTH_POTION: Item = Item::new("Health Potion", 3, Some(Effect::Heal(50)));
+pub const POISON_POTION: Item = Item::new("Poison Potion", 6, Some(Effect::Poison));
+pub const FIREBALL_BOOK: Item = Item::new("Spell Book: Fireball", 25, Some(Effect::LearnSpell(Spell::Fireball)));
+pub const WOLF_FUR: Item = Item::new("Wolf Fur", 4, None);
+pub const TROLL_SKIN: Item = Item::new("Troll Skin", 7, None);
+pub const BOAR_LEATHER: Item = Item::new("Boar Leather", 3, None);
+pub const RAVEN_FEATHER: Item = Item::new("Raven Feather", 1, None);
+pub const INVENTORY_UPGRADE: Item = Item::new("Inventory Upgrade", 30, Some(Effect::UpgradeInventory));
 
-pub const ADVENTURER_HAT: Item = Item::wearable("Adventurer's Hat", 5, Slot::Head, 10);
-pub const ADVENTURER_TUNIC: Item = Item::wearable("Adventurer's Tunic", 5, Slot::Torso, 25);
-pub const ADVENTURER_BOOTS: Item = Item::wearable("Adventurer's Boots", 5, Slot::Feet, 15);
+pub const ADVENTURER_HAT: Item = Item::new("Adventurer's Hat", 5, Some(Effect::Wear(Slot::Head, 10)));
+pub const ADVENTURER_TUNIC: Item = Item::new("Adventurer's Tunic", 5, Some(Effect::Wear(Slot::Torso, 25)));
+pub const ADVENTURER_BOOTS: Item = Item::new("Adventurer's Boots", 5, Some(Effect::Wear(Slot::Feet, 15)));
 
 pub struct Recipe {
 	pub materials: &'static [(Item, usize)],
