@@ -7,31 +7,34 @@ use crate::terminal::choose;
 const BASIC_ATTACK_DAMAGE: u16 = 5;
 
 pub fn training_fight(character: &mut Character) {
-	let mut goblin = Monster::training_goblin();
-	let deaths = character.deaths();
+	fight(character, Monster::training_goblin());
+}
 
-	let player_first = character.initiative() >= goblin.initiative();
+pub fn fight(character: &mut Character, mut monster: Monster) -> bool {
+	let deaths = character.deaths();
+	let player_first = character.initiative() >= monster.initiative();
 
 	'fight: for turn in 1.. {
 		println!("\n{}", format!("--- Turn {turn} ---").paint(Role::Title));
 		for player_acts in [player_first, !player_first] {
 			if player_acts {
-				character_turn(character, &mut goblin);
+				character_turn(character, &mut monster);
 			} else {
-				goblin_pattern(&goblin, character, turn);
+				monster_pattern(&monster, character, turn);
 			}
-			if goblin.is_dead() || character.deaths() > deaths {
+			if monster.is_dead() || character.deaths() > deaths {
 				break 'fight;
 			}
 		}
 	}
 
-	if goblin.is_dead() {
+	if monster.is_dead() {
 		println!("{}", "You won the fight!".paint(Role::Good));
-		character.gain_experience(goblin.experience());
+		character.gain_experience(monster.experience());
 	} else {
 		println!("{}", "You lost the fight.".paint(Role::Bad));
 	}
+	monster.is_dead()
 }
 
 fn character_turn(character: &mut Character, monster: &mut Monster) {
@@ -52,9 +55,9 @@ fn character_turn(character: &mut Character, monster: &mut Monster) {
 	}
 }
 
-fn goblin_pattern(goblin: &Monster, character: &mut Character, turn: u32) {
+fn monster_pattern(monster: &Monster, character: &mut Character, turn: u32) {
 	let multiplier = if turn.is_multiple_of(3) { 2 } else { 1 };
-	let damage = goblin.attack() * multiplier;
-	println!("{} deals {} damage to {}.", goblin.name(), damage.paint(Role::Bad), character.name());
+	let damage = monster.attack() * multiplier;
+	println!("{} deals {} damage to {}.", monster.name(), damage.paint(Role::Bad), character.name());
 	character.take_damage(damage);
 }
