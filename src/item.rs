@@ -1,12 +1,50 @@
 use std::fmt;
 
+/** Where an equipment is worn. */
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Slot {
+	Head,
+	Torso,
+	Feet,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Item {
 	name: &'static str,
 	price: u16,
+	/** `None` for anything that cannot be worn. */
+	slot: Option<Slot>,
+	/** Added to the max health while worn. */
+	health_bonus: u16,
 }
 
 impl Item {
+	/* `const fn` so that the constants below can call these. */
+	const fn new(name: &'static str, price: u16) -> Self {
+		Self {
+			name,
+			price,
+			slot: None,
+			health_bonus: 0,
+		}
+	}
+
+	const fn wearable(name: &'static str, price: u16, slot: Slot, health_bonus: u16) -> Self {
+		Self {
+			slot: Some(slot),
+			health_bonus,
+			..Self::new(name, price)
+		}
+	}
+
+	pub fn slot(&self) -> Option<Slot> {
+		self.slot
+	}
+
+	pub fn health_bonus(&self) -> u16 {
+		self.health_bonus
+	}
+
 	pub fn name(&self) -> &'static str {
 		self.name
 	}
@@ -31,56 +69,18 @@ pub fn stack_label(name: &str, count: usize) -> String {
 	}
 }
 
-pub const HEALTH_POTION: Item = Item {
-	name: "Health Potion",
-	price: 3,
-};
-
-pub const POISON_POTION: Item = Item {
-	name: "Poison Potion",
-	price: 6,
-};
-
-pub const FIREBALL_BOOK: Item = Item {
-	name: "Spell Book: Fireball",
-	price: 25,
-};
-
-pub const WOLF_FUR: Item = Item {
-	name: "Wolf Fur",
-	price: 4,
-};
-
-pub const TROLL_SKIN: Item = Item {
-	name: "Troll Skin",
-	price: 7,
-};
-
-pub const BOAR_LEATHER: Item = Item {
-	name: "Boar Leather",
-	price: 3,
-};
-
-pub const RAVEN_FEATHER: Item = Item {
-	name: "Raven Feather",
-	price: 1,
-};
+pub const HEALTH_POTION: Item = Item::new("Health Potion", 3);
+pub const POISON_POTION: Item = Item::new("Poison Potion", 6);
+pub const FIREBALL_BOOK: Item = Item::new("Spell Book: Fireball", 25);
+pub const WOLF_FUR: Item = Item::new("Wolf Fur", 4);
+pub const TROLL_SKIN: Item = Item::new("Troll Skin", 7);
+pub const BOAR_LEATHER: Item = Item::new("Boar Leather", 3);
+pub const RAVEN_FEATHER: Item = Item::new("Raven Feather", 1);
 
 /* The price of an equipment is what the blacksmith charges to craft it. */
-pub const ADVENTURER_HAT: Item = Item {
-	name: "Adventurer's Hat",
-	price: 5,
-};
-
-pub const ADVENTURER_TUNIC: Item = Item {
-	name: "Adventurer's Tunic",
-	price: 5,
-};
-
-pub const ADVENTURER_BOOTS: Item = Item {
-	name: "Adventurer's Boots",
-	price: 5,
-};
+pub const ADVENTURER_HAT: Item = Item::wearable("Adventurer's Hat", 5, Slot::Head, 10);
+pub const ADVENTURER_TUNIC: Item = Item::wearable("Adventurer's Tunic", 5, Slot::Torso, 25);
+pub const ADVENTURER_BOOTS: Item = Item::wearable("Adventurer's Boots", 5, Slot::Feet, 15);
 
 pub struct Recipe {
 	pub result: Item,

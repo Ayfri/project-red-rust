@@ -1,7 +1,7 @@
 use crate::character::{Character, Class};
 use crate::item::{
-	ADVENTURER_BOOTS, ADVENTURER_HAT, ADVENTURER_TUNIC, BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, Item,
-	POISON_POTION, RAVEN_FEATHER, RECIPES, Recipe, TROLL_SKIN, WOLF_FUR, stack_label,
+	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, RAVEN_FEATHER, RECIPES, Recipe, TROLL_SKIN,
+	WOLF_FUR, stack_label,
 };
 use crate::terminal::{choose, input};
 
@@ -51,8 +51,11 @@ pub fn inventory(character: &mut Character) {
 			HEALTH_POTION => character.take_potion(),
 			POISON_POTION => character.take_poison(),
 			FIREBALL_BOOK => character.spell_book(),
-			ADVENTURER_HAT | ADVENTURER_TUNIC | ADVENTURER_BOOTS => character.equip(*item),
-			_ => println!("{} can't be used yet.", item.name()),
+			/* Anything with a slot is an equipment, so a new one needs no line here. */
+			other => match other.slot() {
+				Some(slot) => character.equip(other, slot),
+				None => println!("{} can't be used yet.", other.name()),
+			},
 		}
 	}
 }
