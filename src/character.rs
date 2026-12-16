@@ -32,6 +32,7 @@ impl fmt::Display for Equipment {
 #[derive(Debug)]
 pub struct Character {
 	class: Class,
+	deaths: u16,
 	equipment: Equipment,
 	gold: u16,
 	health: u16,
@@ -46,6 +47,7 @@ impl Character {
 	pub fn new(name: String, class: Class, max_health: u16, health: u16, level: u16) -> Self {
 		Self {
 			class,
+			deaths: 0,
 			equipment: Equipment::default(),
 			gold: 100,
 			health,
@@ -61,8 +63,9 @@ impl Character {
 		&self.name
 	}
 
-	pub fn health(&self) -> u16 {
-		self.health
+	/** How many times the character has died and come back. */
+	pub fn deaths(&self) -> u16 {
+		self.deaths
 	}
 
 	pub fn gold(&self) -> u16 {
@@ -133,6 +136,7 @@ impl Character {
 
 	pub fn take_potion(&mut self) {
 		if self.remove_item(&HEALTH_POTION) {
+			println!("You use {}.", HEALTH_POTION.name());
 			self.health = (self.health + 50).min(self.max_health);
 			println!("Health: {}/{}", self.health, self.max_health);
 		}
@@ -141,6 +145,7 @@ impl Character {
 	/** 10 damage per second for 3 seconds. A character who dies on the way still takes the remaining seconds. */
 	pub fn take_poison(&mut self) {
 		if self.remove_item(&POISON_POTION) {
+			println!("You use {}.", POISON_POTION.name());
 			for _ in 0..3 {
 				thread::sleep(Duration::from_secs(1));
 				self.take_damage(10);
@@ -148,14 +153,17 @@ impl Character {
 		}
 	}
 
-	/** The `spellBook` function of task 10. A book for a known spell stays in the inventory. */
-	pub fn spell_book(&mut self) {
+	/** The `spellBook` function of task 10. A book for a known spell stays in the inventory, and returns `false`. */
+	pub fn spell_book(&mut self) -> bool {
 		if self.skills.contains(&"Fireball") {
 			println!("You already know Fireball.");
-		} else if self.remove_item(&FIREBALL_BOOK) {
+			return false;
+		}
+		if self.remove_item(&FIREBALL_BOOK) {
 			self.skills.push("Fireball");
 			println!("You learned Fireball.");
 		}
+		true
 	}
 
 	/** Every source of damage goes through here, so that a death is never missed. */
@@ -168,6 +176,7 @@ impl Character {
 	/** The `dead` function of task 8: at 0 HP, the character comes back with half of its max health. */
 	fn revive_if_dead(&mut self) {
 		if self.health == 0 {
+			self.deaths += 1;
 			self.health = self.max_health / 2;
 			println!("You died! You come back to life.\nHealth: {}/{}", self.health, self.max_health);
 		}

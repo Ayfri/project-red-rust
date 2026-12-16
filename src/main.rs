@@ -23,7 +23,7 @@ fn main() {
 				1 => menus::inventory(&mut character),
 				2 => menus::merchant(&mut character),
 				3 => menus::blacksmith(&mut character),
-				4 => fight::training_fight(&character),
+				4 => fight::training_fight(&mut character),
 				5 => break,
 				_ => unreachable!(),
 			}

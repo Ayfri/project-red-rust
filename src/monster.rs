@@ -19,8 +19,20 @@ impl Monster {
 		}
 	}
 
+	pub fn attack(&self) -> u16 {
+		self.attack
+	}
+
 	pub fn name(&self) -> &'static str {
 		self.name
+	}
+
+	pub fn is_dead(&self) -> bool {
+		self.health == 0
+	}
+
+	pub fn take_damage(&mut self, damage: u16) {
+		self.health = self.health.saturating_sub(damage);
 	}
 }
 
