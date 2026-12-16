@@ -59,6 +59,14 @@ impl Character {
 		}
 	}
 
+	/** The `dead` function of task 8: at 0 HP, the character comes back with half of its max health. */
+	pub fn revive_if_dead(&mut self) {
+		if self.health == 0 {
+			self.health = self.max_health / 2;
+			println!("You died! You come back to life.\nHealth: {}/{}", self.health, self.max_health);
+		}
+	}
+
 	pub fn add_item(&mut self, item: Item) {
 		self.inventory.push(item);
 	}
