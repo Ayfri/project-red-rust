@@ -14,6 +14,12 @@ pub fn input() -> String {
 	line.trim().to_string()
 }
 
+pub fn choose_or_back(entries: &[impl Display]) -> Option<usize> {
+	let mut choices: Vec<String> = entries.iter().map(ToString::to_string).collect();
+	choices.push("Back".to_string());
+	Some(choose(&choices)).filter(|&index| index < entries.len())
+}
+
 pub fn choose(choices: &[impl Display]) -> usize {
 	loop {
 		for (i, choice) in choices.iter().enumerate() {

@@ -14,6 +14,8 @@ pub enum Class {
 }
 
 impl Class {
+	pub const ALL: [Self; 3] = [Self::Human, Self::Elf, Self::Dwarf];
+
 	pub fn max_health(self) -> u16 {
 		match self {
 			Class::Human => 100,

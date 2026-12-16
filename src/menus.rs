@@ -1,10 +1,10 @@
 use crate::character::{Character, Class};
 use crate::inventory::stack_label;
 use crate::item::{
-	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, POISON_POTION, RAVEN_FEATHER, RECIPES, Recipe,
+	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, POISON_POTION, RAVEN_FEATHER, RECIPES,
 	TROLL_SKIN, WOLF_FUR,
 };
-use crate::terminal::{choose, input};
+use crate::terminal::{choose, choose_or_back, input};
 
 const STARTING_ITEMS: [Item; 9] = [
 	HEALTH_POTION,
@@ -19,8 +19,6 @@ const STARTING_ITEMS: [Item; 9] = [
 ];
 const MERCHANT_STOCK: [Item; 8] =
 	[HEALTH_POTION, POISON_POTION, FIREBALL_BOOK, WOLF_FUR, TROLL_SKIN, BOAR_LEATHER, RAVEN_FEATHER, INVENTORY_UPGRADE];
-
-const CLASSES: [Class; 3] = [Class::Human, Class::Elf, Class::Dwarf];
 
 fn read_name() -> String {
 	loop {
@@ -39,7 +37,7 @@ fn read_name() -> String {
 pub fn create_character() -> Character {
 	let name = read_name();
 	println!("Choose your class:");
-	let mut character = Character::new(name, CLASSES[choose(&CLASSES)]);
+	let mut character = Character::new(name, Class::ALL[choose(&Class::ALL)]);
 	for item in STARTING_ITEMS {
 		character.add_item(item);
 	}
@@ -48,11 +46,10 @@ pub fn create_character() -> Character {
 
 pub fn pick_item(character: &Character) -> Option<Item> {
 	let stacks = character.inventory().stacks();
-	let mut choices: Vec<String> = stacks.iter().map(|&(item, count)| stack_label(item.name(), count)).collect();
-	choices.push("Back".to_string());
+	let labels: Vec<String> = stacks.iter().map(|&(item, count)| stack_label(item.name(), count)).collect();
 
 	println!("\nInventory:");
-	stacks.get(choose(&choices)).map(|&(item, _)| item)
+	choose_or_back(&labels).map(|index| stacks[index].0)
 }
 
 pub fn inventory(character: &mut Character) {
@@ -62,27 +59,21 @@ pub fn inventory(character: &mut Character) {
 }
 
 pub fn blacksmith(character: &mut Character) {
-	let mut choices: Vec<String> = RECIPES.iter().map(Recipe::to_string).collect();
-	choices.push("Back".to_string());
-
 	loop {
 		println!("\nBlacksmith (5g per craft, you have {}g):", character.gold());
-		let Some(recipe) = RECIPES.get(choose(&choices)) else {
+		let Some(index) = choose_or_back(RECIPES) else {
 			break;
 		};
-		character.craft(recipe);
+		character.craft(&RECIPES[index]);
 	}
 }
 
 pub fn merchant(character: &mut Character) {
-	let mut choices: Vec<String> = MERCHANT_STOCK.iter().map(Item::to_string).collect();
-	choices.push("Back".to_string());
-
 	loop {
 		println!("\nMerchant (you have {}g):", character.gold());
-		let Some(&item) = MERCHANT_STOCK.get(choose(&choices)) else {
+		let Some(index) = choose_or_back(&MERCHANT_STOCK) else {
 			break;
 		};
-		character.buy(item);
+		character.buy(MERCHANT_STOCK[index]);
 	}
 }
