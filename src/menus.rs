@@ -26,9 +26,26 @@ const MERCHANT_STOCK: [Item; 7] = [
 	RAVEN_FEATHER,
 ];
 
+const CLASSES: [Class; 3] = [Class::Human, Class::Elf, Class::Dwarf];
+
+fn read_name() -> String {
+	loop {
+		println!("Write your name:");
+		let name = input();
+		let mut letters = name.chars();
+		if let Some(first) = letters.next()
+			&& name.chars().all(char::is_alphabetic)
+		{
+			return format!("{}{}", first.to_uppercase(), letters.as_str().to_lowercase());
+		}
+		println!("A name is made of letters only.");
+	}
+}
+
 pub fn create_character() -> Character {
-	println!("Write your name:");
-	let mut character = Character::new(input(), Class::Elf, 100, 40, 1);
+	let name = read_name();
+	println!("Choose your class:");
+	let mut character = Character::new(name, CLASSES[choose(&CLASSES)]);
 	for item in STARTING_ITEMS {
 		character.add_item(item);
 	}

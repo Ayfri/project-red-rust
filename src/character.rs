@@ -4,12 +4,27 @@ use std::time::Duration;
 
 use crate::item::{FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, Recipe, Slot, stack_label};
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub enum Class {
-	Archer,
+	Human,
 	Elf,
-	Warrior,
-	Wizard,
+	Dwarf,
+}
+
+impl Class {
+	pub fn max_health(self) -> u16 {
+		match self {
+			Class::Human => 100,
+			Class::Elf => 80,
+			Class::Dwarf => 120,
+		}
+	}
+}
+
+impl fmt::Display for Class {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+		write!(f, "{self:?} ({} HP)", self.max_health())
+	}
 }
 
 #[derive(Debug, Default)]
@@ -43,15 +58,16 @@ pub struct Character {
 }
 
 impl Character {
-	pub fn new(name: String, class: Class, max_health: u16, health: u16, level: u16) -> Self {
+	pub fn new(name: String, class: Class) -> Self {
+		let max_health = class.max_health();
 		Self {
 			class,
 			deaths: 0,
 			equipment: Equipment::default(),
 			gold: 100,
-			health,
+			health: max_health / 2,
 			inventory: vec![],
-			level,
+			level: 1,
 			max_health,
 			name,
 			skills: vec!["Punch"],
