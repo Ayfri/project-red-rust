@@ -2,7 +2,7 @@ use std::fmt;
 use std::thread;
 use std::time::Duration;
 
-use crate::item::{FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, stack_label};
+use crate::item::{FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, Recipe, stack_label};
 
 #[derive(Debug)]
 pub enum Class {
@@ -59,6 +59,25 @@ impl Character {
 				println!("You got: {}", item.name());
 			}
 			None => println!("Not enough gold."),
+		}
+	}
+
+	/** Takes the materials and the gold only when everything needed is there. */
+	pub fn craft(&mut self, recipe: &Recipe) {
+		let missing = recipe.materials.iter().find(|&&(item, needed)| self.count(&item) < needed);
+		if let Some(&(item, needed)) = missing {
+			println!("Not enough {}: you have {}, you need {needed}.", item.name(), self.count(&item));
+		} else if let Some(rest) = self.gold.checked_sub(recipe.result.price()) {
+			self.gold = rest;
+			for &(item, needed) in recipe.materials {
+				for _ in 0..needed {
+					self.remove_item(&item);
+				}
+			}
+			self.add_item(recipe.result);
+			println!("You crafted: {}", recipe.result.name());
+		} else {
+			println!("Not enough gold to pay the blacksmith.");
 		}
 	}
 
@@ -120,8 +139,8 @@ impl Character {
 		self.inventory.push(item);
 	}
 
-	pub fn has_item(&self, item: &Item) -> bool {
-		self.inventory.contains(item)
+	pub fn count(&self, item: &Item) -> usize {
+		self.inventory.iter().filter(|owned| *owned == item).count()
 	}
 
 	pub fn remove_item(&mut self, item: &Item) -> bool {

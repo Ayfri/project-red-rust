@@ -65,3 +65,47 @@ pub const RAVEN_FEATHER: Item = Item {
 	name: "Raven Feather",
 	price: 1,
 };
+
+/* The price of an equipment is what the blacksmith charges to craft it. */
+pub const ADVENTURER_HAT: Item = Item {
+	name: "Adventurer's Hat",
+	price: 5,
+};
+
+pub const ADVENTURER_TUNIC: Item = Item {
+	name: "Adventurer's Tunic",
+	price: 5,
+};
+
+pub const ADVENTURER_BOOTS: Item = Item {
+	name: "Adventurer's Boots",
+	price: 5,
+};
+
+pub struct Recipe {
+	pub result: Item,
+	/** Each material with the quantity needed. */
+	pub materials: &'static [(Item, usize)],
+}
+
+impl fmt::Display for Recipe {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+		let materials: Vec<String> = self.materials.iter().map(|&(item, count)| format!("{count} {}", item.name())).collect();
+		write!(f, "{} ({})", self.result.name(), materials.join(", "))
+	}
+}
+
+pub const RECIPES: &[Recipe] = &[
+	Recipe {
+		result: ADVENTURER_HAT,
+		materials: &[(RAVEN_FEATHER, 1), (BOAR_LEATHER, 1)],
+	},
+	Recipe {
+		result: ADVENTURER_TUNIC,
+		materials: &[(WOLF_FUR, 2), (TROLL_SKIN, 1)],
+	},
+	Recipe {
+		result: ADVENTURER_BOOTS,
+		materials: &[(WOLF_FUR, 1), (BOAR_LEATHER, 1)],
+	},
+];

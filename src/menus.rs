@@ -1,7 +1,7 @@
 use crate::character::{Character, Class};
 use crate::item::{
-	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, RAVEN_FEATHER, TROLL_SKIN, WOLF_FUR,
-	stack_label,
+	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, Item, POISON_POTION, RAVEN_FEATHER, RECIPES, Recipe, TROLL_SKIN,
+	WOLF_FUR, stack_label,
 };
 use crate::terminal::{choose, input};
 
@@ -53,6 +53,19 @@ pub fn inventory(character: &mut Character) {
 			FIREBALL_BOOK => character.spell_book(),
 			_ => println!("{} can't be used yet.", item.name()),
 		}
+	}
+}
+
+pub fn blacksmith(character: &mut Character) {
+	let mut choices: Vec<String> = RECIPES.iter().map(Recipe::to_string).collect();
+	choices.push("Back".to_string());
+
+	loop {
+		println!("\nBlacksmith (5g per craft, you have {}g):", character.gold());
+		let Some(recipe) = RECIPES.get(choose(&choices)) else {
+			break;
+		};
+		character.craft(recipe);
 	}
 }
 

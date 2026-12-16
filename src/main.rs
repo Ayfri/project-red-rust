@@ -6,7 +6,7 @@ mod menus;
 mod terminal;
 
 const MAIN_MENU_CHOICES: [&str; 2] = ["Start", "Quit"];
-const GAME_MENU_CHOICES: [&str; 4] = ["Character info", "Inventory", "Merchant", "Quit"];
+const GAME_MENU_CHOICES: [&str; 5] = ["Character info", "Inventory", "Merchant", "Blacksmith", "Quit"];
 
 fn main() {
 	println!("Welcome to Project Red!");
@@ -20,7 +20,8 @@ fn main() {
 				0 => println!("{character}"),
 				1 => menus::inventory(&mut character),
 				2 => menus::merchant(&mut character),
-				3 => break,
+				3 => menus::blacksmith(&mut character),
+				4 => break,
 				_ => unreachable!(),
 			}
 		}
