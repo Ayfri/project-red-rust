@@ -3,7 +3,8 @@ use std::time::Duration;
 
 use crate::health::Health;
 use crate::inventory::Inventory;
-use crate::item::{Effect, Item, POISON_DAMAGE, POISON_SECONDS, Recipe, Slot, Spell};
+use crate::item::{CATALOG, Effect, Item, POISON_DAMAGE, POISON_SECONDS, Recipe, Slot, Spell};
+use crate::save::{Reader, Writer};
 use crate::style::{Paint, Painted, Role, coins};
 use crate::ui::{self, Hud, log};
 
@@ -11,7 +12,7 @@ const MAX_MANA: u16 = 30;
 const HEALTH_PER_LEVEL: u16 = 10;
 const ATTACK_PER_LEVEL: u16 = 2;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Class {
 	Human,
 	Elf,
@@ -65,6 +66,10 @@ impl fmt::Display for Equipment {
 	}
 }
 
+fn wearable() -> Vec<Option<Item>> {
+	std::iter::once(None).chain(CATALOG.map(Some)).collect()
+}
+
 #[derive(Debug)]
 pub struct Character {
 	class: Class,
@@ -98,6 +103,51 @@ impl Character {
 			name,
 			skills: vec![Spell::Punch],
 		}
+	}
+
+	pub fn encode(&self, writer: &mut Writer) {
+		writer.text(&self.name);
+		writer.one_of(&Class::ALL, &self.class);
+		for number in [self.level, self.experience, self.gold, self.health.current(), self.health.max()] {
+			writer.number(number);
+		}
+		writer.byte(u8::from(self.skills.contains(&Spell::Fireball)));
+		self.inventory.encode(writer);
+		for worn in [self.equipment.head, self.equipment.torso, self.equipment.feet] {
+			writer.one_of(&wearable(), &worn);
+		}
+	}
+
+	pub fn decode(reader: &mut Reader<'_>) -> Option<Self> {
+		let name = reader.text()?;
+		let class = reader.one_of(&Class::ALL)?;
+		let level = reader.number()?;
+		let experience = reader.number()?;
+		let gold = reader.number()?;
+		let health = Health::new(reader.number()?, reader.number()?);
+		let mut skills = vec![Spell::Punch];
+		if reader.byte()? == 1 {
+			skills.push(Spell::Fireball);
+		}
+		let inventory = Inventory::decode(reader)?;
+		let wearable = wearable();
+		let head = reader.one_of(&wearable)?;
+		let torso = reader.one_of(&wearable)?;
+		let feet = reader.one_of(&wearable)?;
+		Some(Self {
+			class,
+			deaths: 0,
+			equipment: Equipment { feet, head, torso },
+			experience,
+			gold,
+			health,
+			inventory,
+			level,
+			mana: MAX_MANA,
+			max_experience: 50 + 50 * level,
+			name,
+			skills,
+		})
 	}
 
 	pub fn name(&self) -> Painted<&str> {

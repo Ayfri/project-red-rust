@@ -2,6 +2,7 @@ use crate::character::Character;
 use crate::fight::fight;
 use crate::item::{ADVENTURER_HAT, HEALTH_POTION, MANA_POTION, TROLL_SKIN, WOLF_FUR};
 use crate::monster::Monster;
+use crate::save::{Reader, Writer};
 use crate::story::{BLACKSMITH, ELDER, MERCHANT, say};
 use crate::style::{Paint, Role};
 use crate::ui::{self, decide, flicker, log, narrate, reveal};
@@ -11,7 +12,7 @@ const FLAME_ART: [&str; 5] =
 	["            (", "         (   )  )", "          )  ( )", "      .--(___)(__)--.", "      |_______________|"];
 const FLAME_FRAMES: [&str; 3] = ["        ) ( )  (", "        ( )  ( )", "         )( ) ( )"];
 
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 enum Chapter {
 	#[default]
 	Woods,
@@ -23,29 +24,36 @@ enum Chapter {
 	Over,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Defence {
 	Forge,
 	Shop,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum RowanFate {
 	Spared,
 	Slain,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TrollFate {
 	Heard,
 	Slain,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum WolfFate {
 	Spared,
 	Slain,
 }
+
+const CHAPTERS: [Chapter; 7] =
+	[Chapter::Woods, Chapter::Bridge, Chapter::Night, Chapter::Gift, Chapter::Duel, Chapter::Heart, Chapter::Over];
+const DEFENCES: [Option<Defence>; 3] = [None, Some(Defence::Forge), Some(Defence::Shop)];
+const ROWAN_FATES: [Option<RowanFate>; 3] = [None, Some(RowanFate::Spared), Some(RowanFate::Slain)];
+const TROLL_FATES: [Option<TrollFate>; 3] = [None, Some(TrollFate::Heard), Some(TrollFate::Slain)];
+const WOLF_FATES: [Option<WolfFate>; 3] = [None, Some(WolfFate::Spared), Some(WolfFate::Slain)];
 
 #[derive(Debug, Default)]
 pub struct Adventure {
@@ -57,6 +65,24 @@ pub struct Adventure {
 }
 
 impl Adventure {
+	pub fn encode(&self, writer: &mut Writer) {
+		writer.one_of(&CHAPTERS, &self.chapter);
+		writer.one_of(&DEFENCES, &self.defence);
+		writer.one_of(&ROWAN_FATES, &self.rowan);
+		writer.one_of(&TROLL_FATES, &self.troll);
+		writer.one_of(&WOLF_FATES, &self.wolf);
+	}
+
+	pub fn decode(reader: &mut Reader<'_>) -> Option<Self> {
+		Some(Self {
+			chapter: reader.one_of(&CHAPTERS)?,
+			defence: reader.one_of(&DEFENCES)?,
+			rowan: reader.one_of(&ROWAN_FATES)?,
+			troll: reader.one_of(&TROLL_FATES)?,
+			wolf: reader.one_of(&WOLF_FATES)?,
+		})
+	}
+
 	pub fn play(&mut self, character: &mut Character) {
 		match self.chapter {
 			Chapter::Woods => self.woods(character),

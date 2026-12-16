@@ -135,6 +135,21 @@ pub const ADVENTURER_HAT: Item = Item::new("Adventurer's Hat", 5, Some(Effect::W
 pub const ADVENTURER_TUNIC: Item = Item::new("Adventurer's Tunic", 5, Some(Effect::Wear(Slot::Torso, 25)));
 pub const ADVENTURER_BOOTS: Item = Item::new("Adventurer's Boots", 5, Some(Effect::Wear(Slot::Feet, 15)));
 
+pub const CATALOG: [Item; 12] = [
+	HEALTH_POTION,
+	MANA_POTION,
+	POISON_POTION,
+	FIREBALL_BOOK,
+	WOLF_FUR,
+	TROLL_SKIN,
+	BOAR_LEATHER,
+	RAVEN_FEATHER,
+	INVENTORY_UPGRADE,
+	ADVENTURER_HAT,
+	ADVENTURER_TUNIC,
+	ADVENTURER_BOOTS,
+];
+
 pub struct Recipe {
 	pub materials: &'static [(Item, usize)],
 	pub result: Item,

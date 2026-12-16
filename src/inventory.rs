@@ -1,6 +1,7 @@
 use std::fmt::{self, Display};
 
-use crate::item::Item;
+use crate::item::{CATALOG, Item};
+use crate::save::{Reader, Writer};
 use crate::style::{Paint, Role};
 
 const STARTING_LIMIT: usize = 10;
@@ -46,6 +47,27 @@ impl Inventory {
 
 	pub fn count(&self, item: Item) -> usize {
 		self.items.iter().filter(|&&owned| owned == item).count()
+	}
+
+	pub fn encode(&self, writer: &mut Writer) {
+		let small = |number: usize| u8::try_from(number).expect("an inventory holds at most 40 items");
+		let stacks = self.stacks();
+		writer.byte(small(self.limit));
+		writer.byte(small(stacks.len()));
+		for (item, count) in stacks {
+			writer.one_of(&CATALOG, &item);
+			writer.byte(small(count));
+		}
+	}
+
+	pub fn decode(reader: &mut Reader<'_>) -> Option<Self> {
+		let limit = reader.byte()?.into();
+		let mut items = vec![];
+		for _ in 0..reader.byte()? {
+			let item = reader.one_of(&CATALOG)?;
+			items.extend(std::iter::repeat_n(item, reader.byte()?.into()));
+		}
+		Some(Self { items, limit })
 	}
 
 	pub fn stacks(&self) -> Vec<(Item, usize)> {

@@ -1,15 +1,18 @@
 use std::fmt;
 
+use crate::adventure::Adventure;
 use crate::character::{Character, Class};
 use crate::inventory::stack_label;
 use crate::item::{
 	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, MANA_POTION, POISON_POTION, RAVEN_FEATHER,
 	RECIPES, TROLL_SKIN, WOLF_FUR,
 };
-use crate::story::{BLACKSMITH, MERCHANT, say};
+use crate::save;
+use crate::story::{self, BLACKSMITH, ELDER, MERCHANT, say};
 use crate::style::{Paint, Role, coins};
-use crate::ui::{self, choose, choose_or_back, log};
+use crate::ui::{self, choose, choose_or_back, decide, log};
 
+const MAX_NAME_LENGTH: usize = 16;
 const STARTING_POTIONS: usize = 3;
 
 const MERCHANT_STOCK: [Item; 9] = [
@@ -61,20 +64,54 @@ impl fmt::Display for Action {
 	}
 }
 
+pub fn start() -> Option<(Character, Adventure)> {
+	loop {
+		if !save::exists() {
+			return (choose(&["Start", "Quit"]) == 0).then(new_game);
+		}
+		match choose(&["Continue", "New game", "Quit"]) {
+			0 => {
+				if let Some((character, adventure)) = save::load() {
+					ui::clear();
+					say(ELDER, &format!("Welcome back, {}.", character.name()));
+					return Some((character, adventure));
+				}
+				log!("{}", "The save file is damaged and cannot be loaded.".paint(Role::Bad));
+			}
+			1 => {
+				if decide(&["Erase the save and start over", "Cancel"]) == 0 {
+					return Some(new_game());
+				}
+			}
+			_ => return None,
+		}
+	}
+}
+
+fn new_game() -> (Character, Adventure) {
+	ui::clear();
+	story::intro();
+	let character = create_character();
+	story::welcome(&character);
+	(character, Adventure::default())
+}
+
 fn read_name() -> String {
 	loop {
 		let name = ui::read_line("Write your name:");
 		let mut letters = name.chars();
 		if let Some(first) = letters.next()
 			&& name.chars().all(char::is_alphabetic)
+			&& name.chars().count() <= MAX_NAME_LENGTH
 		{
 			return format!("{}{}", first.to_uppercase(), letters.as_str().to_lowercase());
 		}
-		log!("{}", "A name is made of letters only.".paint(Role::Bad));
+		let limit = MAX_NAME_LENGTH.paint(Role::Number);
+		log!("{} {limit} letters.", "A name is made of letters only, up to".paint(Role::Bad));
 	}
 }
 
-pub fn create_character() -> Character {
+fn create_character() -> Character {
 	let name = read_name();
 	log!("Choose your class:");
 	let mut character = Character::new(name, Class::ALL[choose(&Class::ALL)]);

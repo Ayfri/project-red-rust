@@ -1,4 +1,3 @@
-use crate::adventure::Adventure;
 use crate::menus::Action;
 use crate::ui::{choose, log};
 
@@ -10,6 +9,7 @@ mod inventory;
 mod item;
 mod menus;
 mod monster;
+mod save;
 mod story;
 mod style;
 mod ui;
@@ -17,14 +17,9 @@ mod ui;
 fn main() {
 	story::title();
 
-	if choose(&["Start", "Quit"]) == 0 {
-		ui::clear();
-		story::intro();
-		let mut character = menus::create_character();
-		story::welcome(&character);
-		let mut adventure = Adventure::default();
-
+	if let Some((mut character, mut adventure)) = menus::start() {
 		loop {
+			save::write(&character, &adventure);
 			character.show_hud();
 			ui::status(&character.status());
 			match Action::ALL[choose(&Action::ALL)] {
