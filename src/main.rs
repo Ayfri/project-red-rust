@@ -3,6 +3,7 @@ use crate::terminal::{choose, clear_screen};
 mod character;
 mod fight;
 mod health;
+mod inventory;
 mod item;
 mod menus;
 mod monster;

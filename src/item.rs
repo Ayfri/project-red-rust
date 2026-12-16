@@ -66,10 +66,6 @@ impl fmt::Display for Item {
 	}
 }
 
-pub fn stack_label(name: &str, count: usize) -> String {
-	if count > 1 { format!("{name} x{count}") } else { name.to_string() }
-}
-
 pub const HEALTH_POTION: Item = Item::new("Health Potion", 3, Some(Effect::Heal(50)));
 pub const POISON_POTION: Item = Item::new("Poison Potion", 6, Some(Effect::Poison));
 pub const FIREBALL_BOOK: Item = Item::new("Spell Book: Fireball", 25, Some(Effect::LearnSpell(Spell::Fireball)));

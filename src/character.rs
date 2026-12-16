@@ -3,11 +3,8 @@ use std::thread;
 use std::time::Duration;
 
 use crate::health::Health;
-use crate::item::{Effect, Item, Recipe, Slot, Spell, stack_label};
-
-const STARTING_INVENTORY_LIMIT: usize = 10;
-const INVENTORY_UPGRADE_SIZE: usize = 10;
-const MAX_INVENTORY_LIMIT: usize = STARTING_INVENTORY_LIMIT + 3 * INVENTORY_UPGRADE_SIZE;
+use crate::inventory::Inventory;
+use crate::item::{Effect, Item, Recipe, Slot, Spell};
 
 #[derive(Debug, Clone, Copy)]
 pub enum Class {
@@ -64,8 +61,7 @@ pub struct Character {
 	experience: u16,
 	gold: u16,
 	health: Health,
-	inventory: Vec<Item>,
-	inventory_limit: usize,
+	inventory: Inventory,
 	level: u16,
 	max_experience: u16,
 	name: String,
@@ -82,8 +78,7 @@ impl Character {
 			experience: 0,
 			gold: 100,
 			health: Health::new(max_health / 2, max_health),
-			inventory: vec![],
-			inventory_limit: STARTING_INVENTORY_LIMIT,
+			inventory: Inventory::new(),
 			level: 1,
 			max_experience: 100,
 			name,
@@ -99,8 +94,20 @@ impl Character {
 		self.deaths
 	}
 
+	pub fn gold(&self) -> u16 {
+		self.gold
+	}
+
 	pub fn initiative(&self) -> u16 {
 		self.class.initiative()
+	}
+
+	pub fn inventory(&self) -> &Inventory {
+		&self.inventory
+	}
+
+	pub fn add_item(&mut self, item: Item) {
+		self.inventory.add(item);
 	}
 
 	pub fn gain_experience(&mut self, amount: u16) {
@@ -114,36 +121,47 @@ impl Character {
 		}
 	}
 
-	pub fn gold(&self) -> u16 {
-		self.gold
-	}
-
-	fn is_inventory_full(&self) -> bool {
-		self.inventory.len() >= self.inventory_limit
-	}
-
-	fn pay(&mut self, price: u16) -> bool {
-		let Some(rest) = self.gold.checked_sub(price) else {
-			return false;
-		};
-		self.gold = rest;
-		true
+	pub fn take_damage(&mut self, damage: u16) {
+		self.health.damage(damage);
+		println!("Health: {}", self.health);
+		if self.health.is_empty() {
+			self.deaths += 1;
+			self.health.revive();
+			println!("You died! You come back to life.\nHealth: {}", self.health);
+		}
 	}
 
 	pub fn buy(&mut self, item: Item) {
 		let is_upgrade = item.effect() == Some(Effect::UpgradeInventory);
-		if is_upgrade && self.inventory_limit == MAX_INVENTORY_LIMIT {
+		if is_upgrade && !self.inventory.can_grow() {
 			println!("Your inventory cannot grow any further.");
-		} else if !is_upgrade && self.is_inventory_full() {
-			println!("Your inventory is full ({} items).", self.inventory_limit);
+		} else if !is_upgrade && self.inventory.is_full() {
+			println!("Your inventory is full ({} items).", self.inventory.limit());
 		} else if !self.pay(item.price()) {
 			println!("Not enough gold.");
 		} else if is_upgrade {
-			self.inventory_limit += INVENTORY_UPGRADE_SIZE;
-			println!("Your inventory now holds {} items.", self.inventory_limit);
+			self.inventory.grow();
+			println!("Your inventory now holds {} items.", self.inventory.limit());
 		} else {
-			self.add_item(item);
+			self.inventory.add(item);
 			println!("You got: {}", item.name());
+		}
+	}
+
+	pub fn craft(&mut self, recipe: &Recipe) {
+		let missing = recipe.materials.iter().find(|&&(item, needed)| self.inventory.count(item) < needed);
+		if let Some(&(item, needed)) = missing {
+			println!("Not enough {}: you have {}, you need {needed}.", item.name(), self.inventory.count(item));
+		} else if self.pay(recipe.result.price()) {
+			for &(item, needed) in recipe.materials {
+				for _ in 0..needed {
+					self.inventory.remove(item);
+				}
+			}
+			self.inventory.add(recipe.result);
+			println!("You crafted: {}", recipe.result.name());
+		} else {
+			println!("Not enough gold to pay the blacksmith.");
 		}
 	}
 
@@ -165,7 +183,15 @@ impl Character {
 				return false;
 			}
 		}
-		self.remove_item(item);
+		self.inventory.remove(item);
+		true
+	}
+
+	fn pay(&mut self, price: u16) -> bool {
+		let Some(rest) = self.gold.checked_sub(price) else {
+			return false;
+		};
+		self.gold = rest;
 		true
 	}
 
@@ -191,64 +217,10 @@ impl Character {
 		};
 		let previous = worn.replace(item);
 		self.health.swap_bonus(previous.map_or(0, |old| old.health_bonus()), item.health_bonus());
-		self.inventory.extend(previous);
+		if let Some(previous) = previous {
+			self.inventory.add(previous);
+		}
 		println!("You equipped {}. Health: {}", item.name(), self.health);
-	}
-
-	pub fn craft(&mut self, recipe: &Recipe) {
-		let missing = recipe.materials.iter().find(|&&(item, needed)| self.count(item) < needed);
-		if let Some(&(item, needed)) = missing {
-			println!("Not enough {}: you have {}, you need {needed}.", item.name(), self.count(item));
-		} else if self.pay(recipe.result.price()) {
-			for &(item, needed) in recipe.materials {
-				for _ in 0..needed {
-					self.remove_item(item);
-				}
-			}
-			self.add_item(recipe.result);
-			println!("You crafted: {}", recipe.result.name());
-		} else {
-			println!("Not enough gold to pay the blacksmith.");
-		}
-	}
-
-	pub fn stacks(&self) -> Vec<(&Item, usize)> {
-		let mut stacks: Vec<(&Item, usize)> = vec![];
-		for item in &self.inventory {
-			match stacks.iter_mut().find(|(stacked, _)| *stacked == item) {
-				Some((_, count)) => *count += 1,
-				None => stacks.push((item, 1)),
-			}
-		}
-		stacks
-	}
-
-	pub fn take_damage(&mut self, damage: u16) {
-		self.health.damage(damage);
-		println!("Health: {}", self.health);
-		self.revive_if_dead();
-	}
-
-	fn revive_if_dead(&mut self) {
-		if self.health.is_empty() {
-			self.deaths += 1;
-			self.health.revive();
-			println!("You died! You come back to life.\nHealth: {}", self.health);
-		}
-	}
-
-	pub fn add_item(&mut self, item: Item) {
-		self.inventory.push(item);
-	}
-
-	fn count(&self, item: Item) -> usize {
-		self.inventory.iter().filter(|&&owned| owned == item).count()
-	}
-
-	fn remove_item(&mut self, item: Item) {
-		if let Some(position) = self.inventory.iter().position(|&owned| owned == item) {
-			self.inventory.remove(position);
-		}
 	}
 }
 
@@ -262,10 +234,6 @@ impl fmt::Display for Character {
 		writeln!(f, "Skills: {}", skills.join(", "))?;
 		writeln!(f, "Gold: {}", self.gold)?;
 		write!(f, "Equipment:\n{}", self.equipment)?;
-		writeln!(f, "Inventory ({}/{}):", self.inventory.len(), self.inventory_limit)?;
-		for (item, count) in self.stacks() {
-			writeln!(f, "- {}", stack_label(&item.to_string(), count))?;
-		}
-		Ok(())
+		write!(f, "{}", self.inventory)
 	}
 }

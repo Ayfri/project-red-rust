@@ -1,7 +1,8 @@
 use crate::character::{Character, Class};
+use crate::inventory::stack_label;
 use crate::item::{
 	BOAR_LEATHER, FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, POISON_POTION, RAVEN_FEATHER, RECIPES, Recipe,
-	TROLL_SKIN, WOLF_FUR, stack_label,
+	TROLL_SKIN, WOLF_FUR,
 };
 use crate::terminal::{choose, input};
 
@@ -46,12 +47,12 @@ pub fn create_character() -> Character {
 }
 
 pub fn pick_item(character: &Character) -> Option<Item> {
-	let stacks = character.stacks();
+	let stacks = character.inventory().stacks();
 	let mut choices: Vec<String> = stacks.iter().map(|&(item, count)| stack_label(item.name(), count)).collect();
 	choices.push("Back".to_string());
 
 	println!("\nInventory:");
-	stacks.get(choose(&choices)).map(|&(item, _)| *item)
+	stacks.get(choose(&choices)).map(|&(item, _)| item)
 }
 
 pub fn inventory(character: &mut Character) {
