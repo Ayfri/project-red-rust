@@ -12,14 +12,7 @@ pub struct Monster {
 impl Monster {
 	pub fn training_goblin() -> Self {
 		let max_health = 40;
-		Self {
-			attack: 5,
-			experience: 40,
-			health: max_health,
-			initiative: 10,
-			max_health,
-			name: "Training Goblin",
-		}
+		Self { attack: 5, experience: 40, health: max_health, initiative: 10, max_health, name: "Training Goblin" }
 	}
 
 	pub fn attack(&self) -> u16 {

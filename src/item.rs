@@ -17,20 +17,11 @@ pub struct Item {
 
 impl Item {
 	const fn new(name: &'static str, price: u16) -> Self {
-		Self {
-			health_bonus: 0,
-			name,
-			price,
-			slot: None,
-		}
+		Self { health_bonus: 0, name, price, slot: None }
 	}
 
 	const fn wearable(name: &'static str, price: u16, slot: Slot, health_bonus: u16) -> Self {
-		Self {
-			health_bonus,
-			slot: Some(slot),
-			..Self::new(name, price)
-		}
+		Self { health_bonus, slot: Some(slot), ..Self::new(name, price) }
 	}
 
 	pub fn slot(&self) -> Option<Slot> {
@@ -57,11 +48,7 @@ impl fmt::Display for Item {
 }
 
 pub fn stack_label(name: &str, count: usize) -> String {
-	if count > 1 {
-		format!("{name} x{count}")
-	} else {
-		name.to_string()
-	}
+	if count > 1 { format!("{name} x{count}") } else { name.to_string() }
 }
 
 pub const HEALTH_POTION: Item = Item::new("Health Potion", 3);
@@ -84,22 +71,14 @@ pub struct Recipe {
 
 impl fmt::Display for Recipe {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		let materials: Vec<String> = self.materials.iter().map(|&(item, count)| format!("{count} {}", item.name())).collect();
+		let materials: Vec<String> =
+			self.materials.iter().map(|&(item, count)| format!("{count} {}", item.name())).collect();
 		write!(f, "{} ({})", self.result.name(), materials.join(", "))
 	}
 }
 
 pub const RECIPES: &[Recipe] = &[
-	Recipe {
-		materials: &[(RAVEN_FEATHER, 1), (BOAR_LEATHER, 1)],
-		result: ADVENTURER_HAT,
-	},
-	Recipe {
-		materials: &[(WOLF_FUR, 2), (TROLL_SKIN, 1)],
-		result: ADVENTURER_TUNIC,
-	},
-	Recipe {
-		materials: &[(WOLF_FUR, 1), (BOAR_LEATHER, 1)],
-		result: ADVENTURER_BOOTS,
-	},
+	Recipe { materials: &[(RAVEN_FEATHER, 1), (BOAR_LEATHER, 1)], result: ADVENTURER_HAT },
+	Recipe { materials: &[(WOLF_FUR, 2), (TROLL_SKIN, 1)], result: ADVENTURER_TUNIC },
+	Recipe { materials: &[(WOLF_FUR, 1), (BOAR_LEATHER, 1)], result: ADVENTURER_BOOTS },
 ];

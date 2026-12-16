@@ -38,11 +38,7 @@ fn character_turn(character: &mut Character, monster: &mut Monster) {
 		println!("Your turn, {}:", character.name());
 		match choose(&["Attack", "Inventory"]) {
 			0 => {
-				println!(
-					"{} uses Basic Attack: {BASIC_ATTACK_DAMAGE} damage to {}.",
-					character.name(),
-					monster.name()
-				);
+				println!("{} uses Basic Attack: {BASIC_ATTACK_DAMAGE} damage to {}.", character.name(), monster.name());
 				monster.take_damage(BASIC_ATTACK_DAMAGE);
 				println!("{monster}");
 				return;
@@ -60,11 +56,7 @@ fn character_turn(character: &mut Character, monster: &mut Monster) {
 }
 
 fn goblin_pattern(goblin: &Monster, character: &mut Character, turn: u32) {
-	let damage = if turn.is_multiple_of(3) {
-		goblin.attack() * 2
-	} else {
-		goblin.attack()
-	};
+	let damage = if turn.is_multiple_of(3) { goblin.attack() * 2 } else { goblin.attack() };
 	println!("{} deals {damage} damage to {}.", goblin.name(), character.name());
 	character.take_damage(damage);
 }

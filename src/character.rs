@@ -2,9 +2,7 @@ use std::fmt;
 use std::thread;
 use std::time::Duration;
 
-use crate::item::{
-	FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, POISON_POTION, Recipe, Slot, stack_label,
-};
+use crate::item::{FIREBALL_BOOK, HEALTH_POTION, INVENTORY_UPGRADE, Item, POISON_POTION, Recipe, Slot, stack_label};
 
 const STARTING_INVENTORY_LIMIT: usize = 10;
 const INVENTORY_UPGRADE_SIZE: usize = 10;
