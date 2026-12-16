@@ -38,7 +38,7 @@ fn access_inventory(character: &mut Character) {
 			break;
 		};
 		if *item == HEALTH_POTION {
-			character.take_pot();
+			character.take_potion();
 		} else {
 			println!("{} can't be used yet.", item.get_name());
 		}

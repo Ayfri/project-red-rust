@@ -63,7 +63,7 @@ Inventory:
 		stacks
 	}
 
-	pub fn take_pot(&mut self) {
+	pub fn take_potion(&mut self) {
 		if self.remove_item(&HEALTH_POTION) {
 			self.health = (self.health + 50).min(self.max_health);
 			println!("Health: {}/{}", self.health, self.max_health);
