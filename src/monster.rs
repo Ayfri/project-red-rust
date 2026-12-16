@@ -71,6 +71,10 @@ impl Monster {
 		self.experience
 	}
 
+	pub fn health(&self) -> Health {
+		self.health
+	}
+
 	pub fn gold(&self) -> u16 {
 		self.gold
 	}

@@ -17,6 +17,24 @@ impl Health {
 		Self::new(max, max)
 	}
 
+	pub fn current(self) -> u16 {
+		self.current
+	}
+
+	pub fn max(self) -> u16 {
+		self.max
+	}
+
+	pub fn role(self) -> Role {
+		if self.current * 2 > self.max {
+			Role::Good
+		} else if self.current * 4 > self.max {
+			Role::Warning
+		} else {
+			Role::Bad
+		}
+	}
+
 	pub fn is_empty(self) -> bool {
 		self.current == 0
 	}
@@ -49,13 +67,6 @@ impl Health {
 
 impl fmt::Display for Health {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		let role = if self.current * 2 > self.max {
-			Role::Good
-		} else if self.current * 4 > self.max {
-			Role::Warning
-		} else {
-			Role::Bad
-		};
-		write!(f, "{}", format!("{}/{}", self.current, self.max).paint(role))
+		write!(f, "{}", format!("{}/{}", self.current, self.max).paint(self.role()))
 	}
 }

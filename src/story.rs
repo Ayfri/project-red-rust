@@ -1,3 +1,4 @@
+use crate::animation::{flicker, reveal, typewrite};
 use crate::character::Character;
 use crate::style::{Paint, Role};
 
@@ -5,12 +6,29 @@ pub const ELDER: &str = "Elder Rowan";
 pub const MERCHANT: &str = "Mira";
 pub const BLACKSMITH: &str = "Brann";
 
+const TITLE_ART: [&str; 6] = [
+	"          (  .      )",
+	"       )   (  )  (     )",
+	"      (  ,  )  ( . )  , (",
+	"   +---------------------------+",
+	"   |   P R O J E C T   R E D   |",
+	"   +---------------------------+",
+];
+const EMBER_FRAMES: [&str; 3] =
+	["        ~*^~  the ember  ~^*~", "        *^~*  the ember  *~^*", "        ^~*^  the ember  ^*~^"];
+
 pub fn say(speaker: &str, line: &str) {
-	println!("{}: \"{line}\"", speaker.paint(Role::Npc));
+	typewrite(&format!("{}: \"{line}\"", speaker.paint(Role::Npc)));
+}
+
+pub fn title() {
+	reveal(&TITLE_ART, Role::Bad);
+	flicker(&EMBER_FRAMES, Role::Warning);
+	println!("{}", "Welcome to Project Red!".paint(Role::Title));
 }
 
 pub fn intro() {
-	println!("\nYou reach Emberfall, a quiet village at the edge of the Whispering Woods.");
+	typewrite("\nYou reach Emberfall, a quiet village at the edge of the Whispering Woods.");
 	say(ELDER, "A new face. Good, we could use one. Tell me who you are.");
 }
 

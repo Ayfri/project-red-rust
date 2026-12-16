@@ -1,5 +1,6 @@
 use std::fmt::Display;
 
+use crate::animation::{health_change, projectile};
 use crate::character::Character;
 use crate::item::Spell;
 use crate::menus;
@@ -100,14 +101,18 @@ fn pick_spell(character: &Character) -> Option<Spell> {
 fn strike(character: &Character, monster: &mut Monster, attack: impl Display, damage: u16) {
 	let (name, target) = (character.name(), monster.name());
 	println!("{name} uses {attack}: {} damage to {target}.", damage.paint(Role::Bad));
+	projectile(&"=>".paint(Role::Hero), false);
+	let before = monster.health();
 	monster.take_damage(damage);
-	println!("{monster}");
+	health_change(&format!("{}:", monster.name()), before, monster.health());
 }
 
 fn monster_pattern(monster: &Monster, character: &mut Character, turn: u32) {
 	let multiplier = if turn.is_multiple_of(3) { 2 } else { 1 };
 	let damage = monster.attack() * multiplier;
 	println!("{} deals {} damage to {}.", monster.name(), damage.paint(Role::Bad), character.name());
+	let claw = if multiplier > 1 { "<<<<" } else { "<=" };
+	projectile(&claw.paint(Role::Monster), true);
 	character.take_damage(damage);
 	if (turn + 1).is_multiple_of(3) {
 		println!("{} is gathering strength: its next hit will be doubled.", monster.name());

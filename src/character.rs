@@ -2,6 +2,7 @@ use std::fmt;
 use std::thread;
 use std::time::Duration;
 
+use crate::animation::health_change;
 use crate::health::Health;
 use crate::inventory::Inventory;
 use crate::item::{Effect, Item, POISON_DAMAGE, POISON_SECONDS, Recipe, Slot, Spell};
@@ -196,12 +197,14 @@ impl Character {
 	}
 
 	pub fn take_damage(&mut self, damage: u16) {
+		let before = self.health;
 		self.health.damage(damage);
-		println!("Health: {}", self.health);
+		health_change(&"Health:", before, self.health);
 		if self.health.is_empty() {
 			self.deaths += 1;
 			self.health.revive();
-			println!("{} You come back to life.\nHealth: {}", "You died!".paint(Role::Bad), self.health);
+			println!("{} You come back to life.", "You died!".paint(Role::Bad));
+			health_change(&"Health:", Health::new(0, self.health.max()), self.health);
 		}
 	}
 
@@ -291,8 +294,9 @@ impl Character {
 
 	fn drink_health_potion(&mut self, potion: Item, amount: u16) {
 		println!("You use {}.", potion.name());
+		let before = self.health;
 		self.health.heal(amount);
-		println!("Health: {}", self.health);
+		health_change(&"Health:", before, self.health);
 	}
 
 	fn drink_poison(&mut self, potion: Item) {

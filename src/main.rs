@@ -1,9 +1,9 @@
 use crate::adventure::Adventure;
 use crate::menus::Action;
-use crate::style::{Paint, Role};
 use crate::terminal::{choose, clear_screen};
 
 mod adventure;
+mod animation;
 mod character;
 mod fight;
 mod health;
@@ -16,7 +16,7 @@ mod style;
 mod terminal;
 
 fn main() {
-	println!("{}", "Welcome to Project Red!".paint(Role::Title));
+	story::title();
 
 	if choose(&["Start", "Quit"]) == 0 {
 		clear_screen();
