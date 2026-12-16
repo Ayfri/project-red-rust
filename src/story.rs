@@ -1,6 +1,6 @@
 use crate::character::Character;
 use crate::style::{Paint, Role};
-use crate::ui::{self, flicker, log, narrate, reveal};
+use crate::ui::{self, log, narrate};
 
 pub const ELDER: &str = "Elder Rowan";
 pub const MERCHANT: &str = "Mira";
@@ -22,8 +22,7 @@ pub fn say(speaker: &str, line: &str) {
 }
 
 pub fn title() {
-	reveal(&TITLE_ART, Role::Bad);
-	flicker(&EMBER_FRAMES, Role::Warning);
+	ui::banner(&TITLE_ART, &EMBER_FRAMES);
 	log!("{}", "Welcome to Project Red!".paint(Role::Title));
 }
 

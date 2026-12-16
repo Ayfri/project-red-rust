@@ -84,6 +84,7 @@ fn character_turn(character: &mut Character, monster: &mut Monster) {
 				if let Some(spell) = pick_spell(character)
 					&& character.cast(spell)
 				{
+					character.show_hud();
 					strike(character, monster, spell, spell.damage());
 					return;
 				}

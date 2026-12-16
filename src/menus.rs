@@ -53,13 +53,13 @@ impl Action {
 impl fmt::Display for Action {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		f.write_str(match self {
-			Self::CharacterInfo => "Character info",
-			Self::Inventory => "Inventory",
-			Self::Merchant => "Merchant",
-			Self::Blacksmith => "Blacksmith",
-			Self::Training => "Training",
-			Self::Adventure => "Adventure",
-			Self::Quit => "Quit",
+			Self::CharacterInfo => "Character info - your stats, skills and gear",
+			Self::Inventory => "Inventory - drink, read or wear what you carry",
+			Self::Merchant => "Merchant - buy potions, books and materials",
+			Self::Blacksmith => "Blacksmith - turn materials into armour",
+			Self::Training => "Training - a practice fight for gold and experience",
+			Self::Adventure => "Adventure - follow the trail of the Red Ember",
+			Self::Quit => "Quit - your progress is saved",
 		})
 	}
 }
@@ -79,7 +79,7 @@ pub fn start() -> Option<(Character, Adventure)> {
 				log!("{}", "The save file is damaged and cannot be loaded.".paint(Role::Bad));
 			}
 			1 => {
-				if decide(&["Erase the save and start over", "Cancel"]) == 0 {
+				if decide(&["Cancel", "Erase the save and start over"]) == 1 {
 					return Some(new_game());
 				}
 			}
@@ -98,7 +98,7 @@ fn new_game() -> (Character, Adventure) {
 
 fn read_name() -> String {
 	loop {
-		let name = ui::read_line("Write your name:");
+		let name = ui::read_line("Write your name:", MAX_NAME_LENGTH);
 		let mut letters = name.chars();
 		if let Some(first) = letters.next()
 			&& name.chars().all(char::is_alphabetic)

@@ -5,7 +5,7 @@ use crate::monster::Monster;
 use crate::save::{Reader, Writer};
 use crate::story::{BLACKSMITH, ELDER, MERCHANT, say};
 use crate::style::{Paint, Role};
-use crate::ui::{self, decide, flicker, log, narrate, reveal};
+use crate::ui::{self, decide, log, narrate};
 
 const SOFT_SCALES_DAMAGE: u16 = 40;
 const FLAME_ART: [&str; 5] =
@@ -229,18 +229,18 @@ impl Adventure {
 	fn ending(&self) {
 		narrate("\nThe wyrm folds its wings and does not rise again. The Ember lies at your feet, still warm.");
 		if decide(&["Return the Ember", "Keep the Ember"]) == 0 {
-			reveal(&FLAME_ART, Role::Warning);
-			flicker(&FLAME_FRAMES, Role::Bad);
+			ui::burn(&FLAME_ART, &FLAME_FRAMES);
 			narrate("The forge roars back to life. By dawn the whole village is standing around it.");
 			self.epilogue();
 			log!("\n{}", "Ending: The Keeper of Embers".paint(Role::Good));
 		} else {
-			flicker(&FLAME_FRAMES, Role::Bad);
+			ui::burn(&[], &FLAME_FRAMES);
 			narrate("The heat climbs your arm and stays there. You feel you could live for centuries.");
 			narrate("In Emberfall the forge stays cold, and soon someone sends a young hero after you.");
 			log!("\n{}", "Ending: The New Thief".paint(Role::Bad));
 		}
 		log!("{}", "The End. Thank you for playing Project Red!".paint(Role::Title));
+		ui::wait();
 	}
 
 	fn epilogue(&self) {

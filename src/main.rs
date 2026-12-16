@@ -15,6 +15,7 @@ mod style;
 mod ui;
 
 fn main() {
+	ui::open();
 	story::title();
 
 	if let Some((mut character, mut adventure)) = menus::start() {
@@ -34,5 +35,6 @@ fn main() {
 		}
 	}
 
+	ui::close();
 	log!("Goodbye!");
 }
