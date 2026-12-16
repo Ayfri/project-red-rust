@@ -47,8 +47,8 @@ Inventory:
 		&self.name
 	}
 
-	pub fn get_health(&self) -> &u16 {
-		&self.health
+	pub fn get_health(&self) -> u16 {
+		self.health
 	}
 
 	pub fn add_item(&mut self, item: Item) {
