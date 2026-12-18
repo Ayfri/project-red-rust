@@ -447,6 +447,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "project-red-rust"
+version = "0.1.0"
+dependencies = [
+ "ratatui",
+]
+
+[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -520,13 +527,6 @@ dependencies = [
  "time",
  "unicode-segmentation",
  "unicode-width",
-]
-
-[[package]]
-name = "raytracing-3d"
-version = "0.1.0"
-dependencies = [
- "ratatui",
 ]
 
 [[package]]

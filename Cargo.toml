@@ -1,7 +1,10 @@
 [package]
-name = "raytracing-3d"
+name = "project-red-rust"
 version = "0.1.0"
 edition = "2024"
+description = "A turn-based text RPG played in the terminal."
+license = "GPL-3.0-only"
+repository = "https://github.com/Ayfri/project-red-rust"
 
 [dependencies]
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm", "layout-cache", "unstable-rendered-line-info"] }
